@@ -3119,9 +3119,14 @@ kbd {
 }
 @media (max-width: 900px) {
   .hw-header-inner {
-    grid-template-columns: minmax(0, 1fr) auto;
+    /* the brand keeps its width (a long title gives way); what doesn't fit beside it wraps, never overlaps */
+    grid-template-columns: fit-content(40%) minmax(0, 1fr);
     gap: 10px 16px;
     padding: 10px 18px;
+  }
+  .hw-header-status {
+    flex-wrap: wrap;
+    row-gap: 6px;
   }
   .hw-filter {
     grid-row: 2;
@@ -3144,6 +3149,9 @@ kbd {
   }
 }
 @media (max-width: 600px) {
+  .hw-header-inner {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
   .hw-sign {
     flex-wrap: wrap;
     letter-spacing: 0.1em;
@@ -3156,6 +3164,14 @@ kbd {
   }
   .hw-domains-btn {
     padding: 0 8px;
+  }
+  /* the counts keep their shapes and numbers; the words are still there for a screen reader */
+  .hw-count-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
   .hw-domains-cmds {
     grid-template-columns: minmax(0, 1fr);
