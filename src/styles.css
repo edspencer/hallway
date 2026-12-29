@@ -1006,6 +1006,22 @@ kbd {
 .hw-card .hw-badges {
   justify-content: center;
 }
+/* a badge that explains itself sits above the card's link, so it can be hovered; its tooltip hangs from the foot of
+   the card, as wide as the card, so it never runs off the page */
+.hw-card .hw-tip {
+  position: static;
+}
+.hw-card .hw-tip > .hw-badge {
+  position: relative;
+  z-index: 2;
+}
+.hw-card .hw-tip-body {
+  left: 8px;
+  right: 8px;
+  top: calc(100% - 11px);
+  width: auto;
+  max-width: none;
+}
 .hw-card-error {
   position: relative;
   margin: 9px 0 0;

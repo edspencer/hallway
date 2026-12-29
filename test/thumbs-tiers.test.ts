@@ -75,8 +75,8 @@ describe('the generated card', () => {
     const full = svgIcon('<rect width="64" height="64" fill="#e8622c"/>');
     const drawn = cardSvg({ ...MODEL, icon: '"i"' }, { body: full, contentType: 'image/svg+xml', size: null });
     assert.doesNotMatch(drawn, />S<\/text>/);
-    assert.ok(near(at(drawn, 160, 84), [0xe8, 0x62, 0x2c]), 'the icon is in the middle');
-    assert.ok(near(at(drawn, 112, 84), [0xe8, 0x62, 0x2c]), 'and fills its square');
+    assert.ok(near(at(drawn, 160, 92), [0xe8, 0x62, 0x2c]), 'the icon is in the middle');
+    assert.ok(near(at(drawn, 112, 92), [0xe8, 0x62, 0x2c]), 'and fills its square');
     // the same picture 32 px across (as a PNG, and as the PNG in an .ico) sits on a light tile instead
     const png = new Uint8Array(new Resvg(new TextDecoder().decode(full), { fitTo: { mode: 'width', value: 32 } }).render().asPng());
     const ico = new Uint8Array(22 + png.length);
@@ -87,8 +87,8 @@ describe('the generated card', () => {
     assert.deepEqual(icoPng(ico), png);
     for (const [body, contentType] of [[png, 'image/png'], [ico, 'image/x-icon']] as const) {
       const small = cardSvg({ ...MODEL, icon: '"i"' }, { body, contentType, size: 32 });
-      assert.ok(near(at(small, 160, 84), [0xe8, 0x62, 0x2c]), contentType);
-      assert.ok(near(at(small, 114, 84), [0xff, 0xf3, 0xe0]), `${contentType}: the tile shows round it`);
+      assert.ok(near(at(small, 160, 92), [0xe8, 0x62, 0x2c]), contentType);
+      assert.ok(near(at(small, 114, 92), [0xff, 0xf3, 0xe0]), `${contentType}: the tile shows round it`);
     }
     // nothing resvg can draw: the monogram
     for (const icon of [{ body: new Uint8Array([1, 2, 3]), contentType: 'image/webp', size: null }, { body: new Uint8Array([0x89, 0x50, 0x4e, 0x47]), contentType: 'image/png', size: null }, { body: svgIcon(''), contentType: 'image/svg+xml', size: null }])

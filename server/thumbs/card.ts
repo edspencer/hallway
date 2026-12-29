@@ -113,7 +113,7 @@ export function cardSvg(m: CardModel, icon: CardIcon | null = null): string {
   const where = m.repo ? (m.branch ? `${m.repo} @ ${m.branch}` : m.repo) : m.branch;
   // the dashboard shows the card about 200 px wide, cropped a little at the foot: everything is drawn to be read there
   const cx = W / 2;
-  const cy = where ? 84 : 94;
+  const cy = where ? 92 : 98;
   const S = 104;
   const out: string[] = [
     `<defs><radialGradient id="w" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="190"><stop offset="0" stop-color="${mix(PALETTE.ground, hue, 0.5)}"/><stop offset="1" stop-color="${mix(PALETTE.ground, hue, 0.16)}"/></radialGradient>`,
@@ -132,14 +132,14 @@ export function cardSvg(m: CardModel, icon: CardIcon | null = null): string {
 
   if (m.framework) {
     const fs = 15;
-    const fw = fit(m.framework.toLowerCase(), 9);
+    const fw = fit(m.framework.toLowerCase(), 16);
     out.push(
       `<rect x="12" y="12" width="${([...fw].length * fs * MONO_EM + 18).toFixed(1)}" height="26" rx="13" fill="${PALETTE.shade}" fill-opacity="0.45"/>`,
       `<text x="21" y="30" font-family="JetBrains Mono" font-size="${fs}" fill="${PALETTE.ink}">${esc(fw)}</text>`,
     );
   }
   // clear of the state's badge, on the dashboard, in the bottom right corner
-  if (where) out.push(`<text x="${cx}" y="168" text-anchor="middle" font-family="JetBrains Mono" font-size="16" fill="${PALETTE.ink}">${esc(fit(where, Math.floor((W - 88) / (16 * MONO_EM))))}</text>`);
+  if (where) out.push(`<text x="${cx}" y="170" text-anchor="middle" font-family="JetBrains Mono" font-size="16" fill="${PALETTE.ink}">${esc(fit(where, Math.floor((W - 88) / (16 * MONO_EM))))}</text>`);
 
   return [`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`, ...out, `</svg>`].join('\n');
 }
