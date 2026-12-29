@@ -8,7 +8,7 @@ import path from 'node:path';
 import type { AppView, ServerEvent } from '../shared/api.ts';
 import { createApp } from '../server/index.ts';
 import { ProviderRegistry } from '../server/providers.ts';
-import { findFavicon, parseIconLinks, parseManifest, parseSizes, rankCandidates, sniffImage } from '../server/thumbs/favicon.ts';
+import { findFavicon, imageSize, parseIconLinks, parseManifest, parseSizes, rankCandidates, sniffImage } from '../server/thumbs/favicon.ts';
 import { IconCache, appPageUrl, iconSource, startThumbs } from '../server/thumbs/index.ts';
 import { exitWatchdog, tmpDir, tmpStore, rmTmp } from './fixture.ts';
 
@@ -98,7 +98,59 @@ describe('parsing a page for icons', () => {
   });
 });
 
+/** The start of a PNG that says it's `n` pixels square. */
+function pngOf(n: number) {
+  const b = new Uint8Array(33);
+  b.set(PNG.subarray(0, 8));
+  new DataView(b.buffer).setUint32(16, n);
+  new DataView(b.buffer).setUint32(20, n);
+  return b;
+}
+
+describe('an image\'s own size', () => {
+  test('the longer edge, from the header of each type we serve; null when it scales or is cut short', () => {
+    assert.equal(imageSize(pngOf(180), 'image/png'), 180);
+    assert.equal(imageSize(PNG, 'image/png'), null);
+    assert.equal(imageSize(SVG, 'image/svg+xml'), null);
+    assert.equal(imageSize(ICO, 'image/x-icon'), 16);
+    const ico = new Uint8Array(6 + 2 * 16);
+    ico.set([0, 0, 1, 0, 2, 0, 48, 48]); // and a second frame with a 0 for its size: 256
+    assert.equal(imageSize(ico, 'image/x-icon'), 256);
+    assert.equal(imageSize(new Uint8Array([0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 32, 0, 20, 0]), 'image/gif'), 32);
+    // an APP0 segment to step over, then the frame header: 100 high, 200 wide
+    assert.equal(imageSize(new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 4, 0, 0, 0xff, 0xc0, 0, 17, 8, 0, 100, 0, 200, 3]), 'image/jpeg'), 200);
+    const webp = (kind: string, rest: [number, number][]) => {
+      const b = new Uint8Array(32);
+      b.set(new TextEncoder().encode(kind), 12);
+      for (const [at, v] of rest) b[at] = v;
+      return b;
+    };
+    assert.equal(imageSize(webp('VP8X', [[24, 127], [27, 63]]), 'image/webp'), 128);
+    assert.equal(imageSize(webp('VP8 ', [[26, 64], [28, 96]]), 'image/webp'), 96);
+    assert.equal(imageSize(webp('VP8L', [[21, 63]]), 'image/webp'), 64);
+  });
+});
+
 describe('findFavicon', () => {
+  test('goes by the icons\' own pixels when what the page says is missing: the largest wins (D79)', async () => {
+    const { f, asked } = fakeFetch({
+      'https://example.com/': [200, 'text/html', '<link rel="icon" href="/48.png" sizes="48x48"><link rel="icon" href="/logo.png">'],
+      'https://example.com/48.png': [200, 'image/png', pngOf(48)],
+      'https://example.com/logo.png': [200, 'image/png', pngOf(512)],
+    });
+    assert.equal((await findFavicon('https://example.com/', { fetch: f }))?.source, 'https://example.com/logo.png');
+    assert.ok(!asked.includes('https://example.com/favicon.ico'), 'large enough: nothing more is asked for');
+  });
+
+  test('a small icon is still the answer when the page has nothing larger', async () => {
+    const { f } = fakeFetch({
+      'https://example.com/': [200, 'text/html', '<link rel="icon" href="/32.png">'],
+      'https://example.com/32.png': [200, 'image/png', pngOf(32)],
+      'https://example.com/favicon.ico': [200, 'image/x-icon', ICO],
+    });
+    assert.equal((await findFavicon('https://example.com/', { fetch: f }))?.source, 'https://example.com/32.png');
+  });
+
   test('takes the largest icon that loads, falling back down the list', async () => {
     const { f, asked } = fakeFetch({
       'http://127.0.0.1:5173/': [200, 'text/html', '<link rel="icon" href="/big.png" sizes="192x192"><link rel="icon" href="/small.png" sizes="16x16">'],

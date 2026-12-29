@@ -87,7 +87,7 @@ Coding agents
                                     dev-server start and suggests the \`hallway run\` for it. See \`hallway guide\`.
 
 Thumbnails
-  thumbs enable                     Screenshots of your apps on their doors: installs a browser (Chromium's
+  thumbs enable                     Screenshots of your apps on their cards: installs a browser (Chromium's
                                     headless shell, about 300 MB) into the data home and turns them on.
   thumbs disable                    Turn them off and delete the browser and the screenshots.
   thumbs refresh [slug]             Take the screenshots again now.  thumbs status: what's installed.

@@ -1,62 +1,71 @@
-// A favicon, brand or monogram tile (docs/05-ui.md, "Thumbnails", tier 1), and the dominant colour of the icon, which
-// becomes the door's paint. The colour is read from the image in a canvas (src/lib/colour.ts); icons come from the
-// daemon, so the canvas is never tainted. A brand mark (D66, src/lib/brands.ts) needs no canvas: its colour is the
-// registry's hex, known up front.
+// A small favicon or monogram tile (the drawer's and the bookmark chips'), and what an icon's pixels say about it: its
+// dominant colour, and how large an app card can draw it. They are read from the image in a canvas (shared/icons.ts);
+// icons come from the daemon, so the canvas is never tainted.
 import { useEffect, useState } from 'react';
-import type { BrandEntry } from '../lib/brands';
-import { dominantColour, monogram } from '../lib/colour';
+import { type IconFit, dominantColour, iconFit, monogram } from '../lib/colour';
 
-const colours = new Map<string, string | null>();
+export interface IconLook {
+  /** Null: no colour worth using (a monochrome icon). */
+  colour: string | null;
+  fit: IconFit;
+}
 
-/** The dominant colour of the image at `url` (null: none, or not loaded yet). Cached per URL. */
-export function useImageColour(url: string | null): string | null {
-  const [colour, setColour] = useState<string | null>(() => (url ? (colours.get(url) ?? null) : null));
+const looks = new Map<string, IconLook | null>();
+
+/**
+ * What the image at `url` looks like (`px`: its longer edge, if the daemon said): undefined until it has loaded, null if
+ * it can't be. Cached per URL.
+ */
+export function useIconLook(url: string | null, px: number | null = null): IconLook | null | undefined {
+  const [, redraw] = useState(0);
   useEffect(() => {
-    if (!url) return setColour(null);
-    if (colours.has(url)) return setColour(colours.get(url) ?? null);
+    if (!url || looks.has(url)) return;
     let live = true;
+    const done = (look: IconLook | null) => {
+      looks.set(url, look);
+      if (live) redraw((n) => n + 1);
+    };
     const img = new Image();
     img.decoding = 'async';
     img.onload = () => {
-      let c: string | null = null;
+      let look: IconLook = { colour: null, fit: iconFit([], px) };
       try {
-        const n = 24;
+        const n = 32;
         const canvas = document.createElement('canvas');
         canvas.width = canvas.height = n;
         const ctx = canvas.getContext('2d', { willReadFrequently: true });
         if (ctx) {
-          ctx.drawImage(img, 0, 0, n, n);
-          c = dominantColour(ctx.getImageData(0, 0, n, n).data);
+          // as `object-fit: contain` draws it: a wide logo mustn't look as if it filled its square
+          const k = n / Math.max(img.naturalWidth, img.naturalHeight, 1);
+          const [w, h] = img.naturalWidth && img.naturalHeight ? [img.naturalWidth * k, img.naturalHeight * k] : [n, n];
+          ctx.drawImage(img, (n - w) / 2, (n - h) / 2, w, h);
+          const { data } = ctx.getImageData(0, 0, n, n);
+          look = { colour: dominantColour(data), fit: iconFit(data, px) };
         }
       } catch {
-        c = null;
+        /* no canvas: the hashed paint, and a tile */
       }
-      colours.set(url, c);
-      if (live) setColour(c);
+      done(look);
     };
-    img.onerror = () => colours.set(url, null);
+    img.onerror = () => done(null);
     img.src = url;
     return () => {
       live = false;
     };
-  }, [url]);
-  return colour;
+  }, [url, px]);
+  return url ? looks.get(url) : null;
 }
 
 /** Is an `icon:` value text to draw (an emoji) rather than `auto` or an image? */
 export const isGlyph = (icon: string | undefined) => !!icon && icon !== 'auto' && !/^(https?:|\/|~\/|\.\/)/.test(icon) && !/\.\w{2,4}$/.test(icon) && [...icon].length <= 4;
 
-export function Tile({ name, src, glyph, brand, className = '' }: { name: string; src: string | null; glyph?: string | null; brand?: BrandEntry | null; className?: string }) {
+export function Tile({ name, src, glyph, className = '' }: { name: string; src: string | null; glyph?: string | null; className?: string }) {
   const [broken, setBroken] = useState(false);
   useEffect(() => setBroken(false), [src]);
   return (
-    <span className={`hw-tile ${brand && !src ? 'hw-tile--brand' : ''} ${className}`} aria-hidden="true">
+    <span className={`hw-tile ${className}`} aria-hidden="true">
       {src && !broken ? (
         <img src={src} alt="" width={32} height={32} decoding="async" onError={() => setBroken(true)} />
-      ) : brand ? (
-        <svg className="hw-tile-brand" viewBox="0 0 24 24" role="img" aria-label={brand.title}>
-          <path d={brand.path} />
-        </svg>
       ) : glyph ? (
         <span className="hw-tile-glyph">{glyph}</span>
       ) : (

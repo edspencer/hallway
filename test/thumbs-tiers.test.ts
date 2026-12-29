@@ -14,10 +14,10 @@ import { UNKNOWN_HEALTH } from '../server/views.ts';
 import { makeCtx } from '../server/commands/index.ts';
 import { thumbs as thumbsCommand } from '../server/commands/thumbs.ts';
 import { type Exec, type PlaywrightLike, PLAYWRIGHT_VERSION, browserPaths, installedBrowser } from '../server/thumbs/browser.ts';
-import { CARD, FONT_DIR, FONT_FILES, cardFonts, PALETTE, ZOOM, cardEtag, cardSvg, paintIndex, svgToPng, type CardModel } from '../server/thumbs/card.ts';
-import { pickThumb, shortAddress, startThumbs } from '../server/thumbs/index.ts';
+import { CARD, FONT_DIR, FONT_FILES, cardFonts, PALETTE, ZOOM, cardEtag, cardSvg, icoPng, svgToPng, type CardModel } from '../server/thumbs/card.ts';
+import { pickThumb, startThumbs } from '../server/thumbs/index.ts';
 import { SHOT, Shots, shotDue } from '../server/thumbs/shots.ts';
-import { paintIndex as dashboardPaintIndex } from '../src/lib/colour.ts';
+import { PAINTS } from '../shared/icons.ts';
 import { ROOT, exitWatchdog, tmpDir, tmpStore, rmTmp } from './fixture.ts';
 
 await exitWatchdog();
@@ -27,7 +27,7 @@ after(async () => {
   for (const c of cleanups.reverse()) await c();
 });
 
-const MODEL: CardModel = { slug: 'storefront', name: 'Storefront', address: 'localhost:5173', framework: 'vite', repo: 'storefront', branch: 'main' };
+const MODEL: CardModel = { slug: 'storefront', name: 'Storefront', framework: 'vite', repo: 'storefront', branch: 'main', icon: null };
 const sha = (b: Uint8Array | string) => crypto.createHash('sha256').update(b).digest('hex');
 
 /** RGBA pixels of an SVG drawn at 1×, with the card's fonts (or none). */
@@ -35,7 +35,7 @@ function pixels(svg: string, fonts = true) {
   const r = new Resvg(svg, { font: { fontFiles: fonts ? FONT_FILES.map((f) => path.join(FONT_DIR, f)) : [], loadSystemFonts: false, defaultFontFamily: 'Inter' } }).render();
   return { data: r.pixels, width: r.width, height: r.height };
 }
-/** How many pixels in a box are close to `--hw-text`'s ink (the name's colour). */
+/** How many pixels in a box are close to `--hw-text`'s ink (the text's colour). */
 function inkIn(p: ReturnType<typeof pixels>, x0: number, y0: number, x1: number, y1: number) {
   let n = 0;
   for (let y = y0; y < y1; y++)
@@ -49,12 +49,50 @@ function inkIn(p: ReturnType<typeof pixels>, x0: number, y0: number, x1: number,
 describe('the generated card', () => {
   test('the SVG is pure, escapes what it prints, and its ETag follows what it shows', () => {
     assert.equal(cardSvg(MODEL), cardSvg({ ...MODEL }));
-    const svg = cardSvg({ ...MODEL, name: 'A <b> & "c"' });
-    assert.match(svg, /A &lt;b&gt; &amp; &quot;c&quot;/);
+    const svg = cardSvg({ ...MODEL, branch: 'a<b>&"c"' });
+    assert.match(svg, /a&lt;b&gt;&amp;&quot;c&quot;/);
     assert.doesNotMatch(svg, /<b>/);
     assert.equal(cardEtag(MODEL), cardEtag({ ...MODEL }));
     assert.notEqual(cardEtag(MODEL), cardEtag({ ...MODEL, branch: 'dev' }));
+    assert.notEqual(cardEtag(MODEL), cardEtag({ ...MODEL, icon: '"i1"' }));
     assert.match(cardEtag(MODEL), /^"c[0-9a-f]{15}"$/);
+  });
+
+  test('a card drawn before D79 (with the door) has another ETag, so an upgrade redraws it', () => {
+    const before = { slug: 'storefront', name: 'Storefront', address: 'localhost:5173', framework: 'vite', repo: 'storefront', branch: 'main' };
+    for (const m of [before, MODEL]) assert.notEqual(cardEtag(MODEL), `"c${sha(JSON.stringify([2, m])).slice(0, 15)}"`);
+  });
+
+  test("it doesn't repeat the name printed under it: a monogram, or the app's icon in its own colour", () => {
+    assert.doesNotMatch(cardSvg(MODEL), /Storefront/);
+    assert.match(cardSvg(MODEL), />S<\/text>/);
+    const at = (svg: string, x: number, y: number) => {
+      const p = pixels(svg);
+      return [...p.data.subarray((y * p.width + x) * 4, (y * p.width + x) * 4 + 3)];
+    };
+    const near = (a: number[], b: number[]) => a.every((v, i) => Math.abs(v - b[i]!) < 6);
+    const svgIcon = (body: string) => new TextEncoder().encode(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${body}</svg>`);
+    const full = svgIcon('<rect width="64" height="64" fill="#e8622c"/>');
+    const drawn = cardSvg({ ...MODEL, icon: '"i"' }, { body: full, contentType: 'image/svg+xml', size: null });
+    assert.doesNotMatch(drawn, />S<\/text>/);
+    assert.ok(near(at(drawn, 160, 84), [0xe8, 0x62, 0x2c]), 'the icon is in the middle');
+    assert.ok(near(at(drawn, 112, 84), [0xe8, 0x62, 0x2c]), 'and fills its square');
+    // the same picture 32 px across (as a PNG, and as the PNG in an .ico) sits on a light tile instead
+    const png = new Uint8Array(new Resvg(new TextDecoder().decode(full), { fitTo: { mode: 'width', value: 32 } }).render().asPng());
+    const ico = new Uint8Array(22 + png.length);
+    ico.set([0, 0, 1, 0, 1, 0, 32, 32]);
+    new DataView(ico.buffer).setUint32(14, png.length, true);
+    new DataView(ico.buffer).setUint32(18, 22, true);
+    ico.set(png, 22);
+    assert.deepEqual(icoPng(ico), png);
+    for (const [body, contentType] of [[png, 'image/png'], [ico, 'image/x-icon']] as const) {
+      const small = cardSvg({ ...MODEL, icon: '"i"' }, { body, contentType, size: 32 });
+      assert.ok(near(at(small, 160, 84), [0xe8, 0x62, 0x2c]), contentType);
+      assert.ok(near(at(small, 114, 84), [0xff, 0xf3, 0xe0]), `${contentType}: the tile shows round it`);
+    }
+    // nothing resvg can draw: the monogram
+    for (const icon of [{ body: new Uint8Array([1, 2, 3]), contentType: 'image/webp', size: null }, { body: new Uint8Array([0x89, 0x50, 0x4e, 0x47]), contentType: 'image/png', size: null }, { body: svgIcon(''), contentType: 'image/svg+xml', size: null }])
+      assert.match(cardSvg({ ...MODEL, icon: '"i"' }, icon), />S<\/text>/, icon.contentType);
   });
 
   test('the PNG is the same bytes every time, at the screenshot size', () => {
@@ -67,10 +105,10 @@ describe('the generated card', () => {
   });
 
   test('the text is drawn with the bundled fonts, and only with them', () => {
-    // the name's band: lit with the fonts, empty without (system fonts are never loaded)
+    // the `repo @ branch` line: lit with the fonts, empty without (system fonts are never loaded)
     const svg = cardSvg(MODEL);
-    const band = [60, 60, 260, 100] as const;
-    assert.ok(inkIn(pixels(svg), ...band) > 300, 'the name is drawn');
+    const band = [40, 150, 280, 176] as const;
+    assert.ok(inkIn(pixels(svg), ...band) > 150, 'the text is drawn');
     assert.equal(inkIn(pixels(svg, false), ...band), 0, 'no font, no text: nothing fell back to a system font');
     for (const f of FONT_FILES) assert.ok(fs.statSync(path.join(FONT_DIR, f)).size > 10_000, f);
     for (const l of ['fraunces', 'inter', 'jetbrains-mono']) assert.match(fs.readFileSync(path.join(FONT_DIR, `OFL-${l}.txt`), 'utf8'), /SIL Open Font License/);
@@ -81,38 +119,30 @@ describe('the generated card', () => {
     assert.throws(() => cardFonts(tmpDir('hw-no-fonts-')), /the card's fonts are missing .*Fraunces-SemiBold\.ttf/);
   });
 
-  test('the door is painted as the dashboard paints it: same paint for a slug, same colours as tokens.css', () => {
-    for (const s of ['storefront', 'docs', 'a', 'billing-service-v2', 'x-1']) assert.equal(paintIndex(s), dashboardPaintIndex(s), s);
+  test('its colours are tokens.css\'s', () => {
+    assert.equal(PALETTE.paints.length, PAINTS);
     const css = fs.readFileSync(path.join(ROOT, 'src/theme/tokens.css'), 'utf8');
     const dark = css.slice(0, css.indexOf(":root[data-theme='light']"));
     const token = (name: string) => dark.match(new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`, 'i'))?.[1]?.toLowerCase();
     PALETTE.paints.forEach((p, i) => assert.equal(p, token(`hw-paint-${i}`), `--hw-paint-${i}`));
     assert.equal(PALETTE.lift, token('hw-paint-lift'));
     assert.equal(PALETTE.shade, token('hw-paint-shade'));
-    assert.equal(PALETTE.lamplight, token('hw-lamplight'));
-    assert.equal(PALETTE.accent, token('hw-accent'));
+    assert.equal(PALETTE.mute, token('hw-paint-mute'));
+    assert.equal(PALETTE.ground, token('hw-bg-sunken'));
     assert.equal(PALETTE.ink, token('hw-text'));
-    assert.equal(PALETTE.plateText, token('hw-ink'));
-    assert.match(dark, new RegExp(`--hw-plate: linear-gradient\\(180deg, ${PALETTE.plateTop}, ${PALETTE.plateBottom}\\)`));
   });
 
-  test('long names and addresses are cut with an ellipsis rather than overflowing', () => {
-    const svg = cardSvg({ ...MODEL, name: 'Billing Service Administration Console For Everyone', address: 'billing-service-administration.myname.internal', branch: 'feature/a-very-long-branch-name-indeed' });
-    assert.match(svg, /…<\/text>/);
+  test('a long branch or framework is cut with an ellipsis rather than overflowing', () => {
+    const svg = cardSvg({ ...MODEL, framework: 'some-very-long-framework', branch: 'feature/a-very-long-branch-name-indeed' });
+    assert.equal(svg.match(/…<\/text>/g)?.length, 2);
     const p = pixels(svg);
-    // the outer 16 px on each side stay paint: nothing ran off the door
-    assert.equal(inkIn(p, 0, 0, 16, CARD.height) + inkIn(p, CARD.width - 16, 0, CARD.width, CARD.height), 0);
+    assert.equal(inkIn(p, 0, 0, 10, CARD.height) + inkIn(p, CARD.width - 10, 0, CARD.width, CARD.height), 0);
   });
 
   test('a card for an app with nothing but a name', () => {
-    const svg = cardSvg({ slug: 'x', name: 'X', address: null, framework: null, repo: null, branch: null });
+    const svg = cardSvg({ slug: 'x', name: 'X', framework: null, repo: null, branch: null, icon: null });
     assert.doesNotMatch(svg, /JetBrains Mono/);
     assert.ok(svgToPng(svg).length > 1000);
-  });
-
-  test('shortAddress drops the scheme and a trailing slash', () => {
-    assert.equal(shortAddress('http://localhost:5173'), 'localhost:5173');
-    assert.equal(shortAddress('https://my-app.localhost/'), 'my-app.localhost');
   });
 });
 
@@ -303,7 +333,7 @@ describe('the thumbnailer with every tier', () => {
     assert.equal(res.headers.get('etag'), v.thumb);
     const body = new Uint8Array(await res.arrayBuffer());
     // what it shows came from the scanner's identity: framework, repo and branch
-    assert.equal(sha(body), sha(svgToPng(cardSvg({ slug: 'web', name: 'Web', address: 'localhost:5173', framework: 'vite', repo: 'web', branch: 'main' }))));
+    assert.equal(sha(body), sha(svgToPng(cardSvg({ slug: 'web', name: 'Web', framework: 'vite', repo: 'web', branch: 'main', icon: null }))));
     assert.equal((await t.req('/api/apps/web/thumb', { headers: { 'if-none-match': v.thumb! } })).status, 304);
     // a change to what it shows is a new card
     await t.store.putApp('web', { name: 'Web app', port: 5173 });

@@ -456,10 +456,15 @@ export interface AppView {
    */
   thumb?: string | null;
   /**
-   * What that thumbnail is (D55): a favicon (drawn small on the door), a screenshot (the door's glass) or a generated
-   * card (the whole door). Null with no thumbnail; absent from daemons older than the field (read it as `favicon`).
+   * What that thumbnail is (D55): a favicon (drawn as the card's icon), or a screenshot or a generated card (which
+   * fill the top of it). Null with no thumbnail; absent from daemons older than the field (read it as `favicon`).
    */
   thumbKind?: ThumbKind | null;
+  /**
+   * A favicon's longer edge in pixels, so a small one isn't blown up (D79). Null when it scales (an SVG), when it
+   * doesn't say, and for the other kinds; absent from daemons older than the field.
+   */
+  thumbSize?: number | null;
 }
 
 /** A bookmark group: `GET /api/bookmarks` (`groups`), and `bookmarks` in `/api/state`. Sorted by order, then title. */

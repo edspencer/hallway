@@ -1,4 +1,4 @@
-// The dashboard's pure logic (src/lib/): state counts and the tab title (D22), formatting, the filter, door paint;
+// The dashboard's pure logic (src/lib/): state counts and the tab title (D22), formatting, the filter, icon colours and sizes;
 // and the theme tokens' contrast (docs/05-ui.md: state colours must pass in both themes).
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -6,12 +6,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { AppHealth, FrontingInfo } from '../shared/api.ts';
 import { BRAND_REGISTRY, explicitBrandSlug, matchBrand } from '../src/lib/brands.ts';
-import { PAINTS, dominantColour, hash, monogram, paintIndex } from '../src/lib/colour.ts';
+import { PAINTS, dominantColour, hash, iconFit, monogram, paintIndex } from '../src/lib/colour.ts';
 import { matchScore } from '../src/lib/filter.ts';
 import { ago, displayUrl, duration, homeDir, hostOf, millis, percent, shorten, slugify, tildify } from '../src/lib/format.ts';
 import { TIER_LABEL, checksSummary, conflictHeadline, conflictProcess, conflictWhere, domainsView, failedWords, hostOfUrl, withPort, initialTier, logTail, runningWords, tierChoices, turnOnPhase } from '../src/lib/domains.ts';
 import { bootLabel, lostCommand, lostCount, lostWhere } from '../src/lib/lost.ts';
-import { countStates, doorState, faviconMark, isScanning, subtitle, tabTitle } from '../src/lib/status.ts';
+import { countStates, shownState, faviconMark, isScanning, subtitle, tabTitle } from '../src/lib/status.ts';
 import { ROOT } from './fixture.ts';
 
 const health = (state: AppHealth['state'], starting = false): { health: AppHealth } => ({
@@ -28,7 +28,7 @@ describe('scanning', () => {
   });
 });
 
-describe('door subtitle', () => {
+describe('app subtitle', () => {
   test('repo @ branch for a worktree, unless the name already says it; else the description', () => {
     const app = (name: string, label: string | null, description: string | null = null) =>
       ({ name, identity: label === null ? null : { label }, config: { description } }) as Parameters<typeof subtitle>[0];
@@ -43,7 +43,7 @@ describe('status', () => {
   test('counts each state, with starting among the not-yet-known', () => {
     const c = countStates([health('healthy'), health('healthy'), health('down'), health('unhealthy'), health('stopped'), health('unknown'), health('healthy', true)]);
     assert.deepEqual(c, { up: 2, down: 1, unhealthy: 1, stopped: 1, unknown: 2, total: 7 });
-    assert.equal(doorState(health('healthy', true)), 'starting');
+    assert.equal(shownState(health('healthy', true)), 'starting');
   });
 
   test('the tab title counts only down and unhealthy (D12, D22)', () => {
@@ -124,7 +124,7 @@ describe('filter', () => {
   });
 });
 
-describe('door paint', () => {
+describe('icon colours', () => {
   test('hashing is stable and spreads over the paints', () => {
     assert.equal(hash('slides'), hash('slides'));
     const seen = new Set(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l'].map(paintIndex));
@@ -148,7 +148,20 @@ describe('door paint', () => {
     assert.equal(dominantColour([...px(255, 255, 255, 255, 100), ...px(200, 30, 30)]), null);
   });
 
-  test('every door paint is a token', () => {
+  test('how large an icon is drawn: small ones and bare glyphs on a tile, the rest by themselves (D79)', () => {
+    const px = (r: number, g: number, b: number, a: number, n: number) => Array.from({ length: n }, () => [r, g, b, a]).flat();
+    const square = px(40, 90, 200, 255, 100);
+    const disc = [...px(40, 90, 200, 255, 78), ...px(0, 0, 0, 0, 22)];
+    assert.deepEqual(iconFit(square, 180), { size: 64, tile: null });
+    assert.deepEqual(iconFit(disc, null), { size: 64, tile: null }, 'an SVG disc has its own shape');
+    assert.deepEqual(iconFit(square, 16), { size: 32, tile: 'light' });
+    assert.deepEqual(iconFit(square, 48), { size: 40, tile: 'light' });
+    assert.deepEqual(iconFit([...px(10, 10, 10, 255, 30), ...px(0, 0, 0, 0, 70)], null), { size: 42, tile: 'light' }, 'a dark glyph');
+    assert.deepEqual(iconFit([...px(255, 255, 255, 255, 30), ...px(0, 0, 0, 0, 70)], 512), { size: 42, tile: 'dark' }, 'a white glyph');
+    assert.deepEqual(iconFit([], null), { size: 42, tile: 'light' }, 'pixels nobody could read');
+  });
+
+  test('every fallback paint is a token', () => {
     const css = fs.readFileSync(path.join(ROOT, 'src/theme/tokens.css'), 'utf8');
     for (let i = 0; i < PAINTS; i++) assert.match(css, new RegExp(`--hw-paint-${i}:`));
   });

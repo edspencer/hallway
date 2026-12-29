@@ -674,47 +674,57 @@ kbd {
 }
 
 /* ---------------------------------------------------------------------------------------------------------------- */
-/* doors                                                                                                             */
+/* app cards (D79): the icon is the protagonist                                                                      */
 /* ---------------------------------------------------------------------------------------------------------------- */
 
-.hw-doors {
+.hw-cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(212px, 1fr));
   align-items: start;
-  gap: 18px 16px;
+  gap: 16px;
 }
 
-.hw-door {
-  --spill: transparent;
+.hw-card {
   position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: 10px 10px 12px;
+  padding: 8px 10px 12px;
   border-radius: var(--hw-radius);
   background: var(--hw-bg-raised);
   border: 1px solid var(--hw-line);
   box-shadow: var(--hw-shadow);
+  text-align: center;
   transition:
     transform 0.18s ease,
     box-shadow 0.18s ease,
     border-color 0.3s ease;
   isolation: isolate;
 }
-.hw-door:hover {
+.hw-card:hover {
   transform: translateY(-2px);
   box-shadow: var(--hw-shadow-lifted);
   border-color: var(--hw-line-strong);
 }
-.hw-door:has(.hw-door-link:focus-visible) {
+/* the one alarm (D12) */
+.hw-card--down,
+.hw-card--down:hover {
+  border-color: color-mix(in oklab, var(--hw-down) 50%, var(--hw-line));
+}
+.hw-card:has(.hw-card-link:focus-visible) {
   border-color: var(--hw-accent);
   box-shadow:
     0 0 0 3px var(--hw-accent-soft),
     var(--hw-shadow-lifted);
 }
+/* a tooltip (a badge's, a bar's) may hang over the next card */
+.hw-card:hover,
+.hw-card:focus-within {
+  z-index: 1;
+}
 
 /* the whole card is the link; the buttons sit above it */
-.hw-door-link {
+.hw-card-link {
   position: absolute;
   inset: 0;
   z-index: 1;
@@ -724,325 +734,280 @@ kbd {
   padding: 0;
   cursor: pointer;
 }
-.hw-door-link:focus-visible {
+.hw-card-link:focus-visible {
   outline: none;
 }
-.hw-door-copy,
-.hw-door-more {
-  position: relative;
+.hw-card-copy,
+.hw-card-direct,
+.hw-card-more,
+.hw-card-error {
   z-index: 2;
 }
-/* the uptime bar too, so its bars can be hovered (a click on it is passed to the link: Door.tsx) */
-.hw-door .hw-bar {
+/* the uptime bar too, so its bars can be hovered (a click on it is passed to the link: AppCard.tsx) */
+.hw-card .hw-bar {
   z-index: 2;
+  margin-top: 8px;
   cursor: pointer;
 }
 
-/* the door itself: an arched panel in the app's paint */
-.hw-door-panel {
+/* the stage: a faint wash of the icon's own colour */
+.hw-card-stage {
   position: relative;
   display: grid;
   place-items: center;
-  height: 104px;
-  border-radius: 999px 999px 5px 5px / 40px 40px 5px 5px;
+  height: 112px;
+  margin-bottom: 10px;
+  border-radius: var(--hw-radius-small);
   background:
-    linear-gradient(168deg, color-mix(in oklab, var(--paint) 82%, var(--hw-paint-lift)) 0%, var(--paint) 38%, color-mix(in oklab, var(--paint), var(--hw-paint-shade) var(--hw-paint-shade-amount)) 100%);
+    radial-gradient(ellipse 60% 75% at 50% 50%, color-mix(in oklab, var(--hue) 24%, transparent), transparent 75%),
+    color-mix(in oklab, var(--hue) 7%, var(--hw-bg-sunken));
   overflow: hidden;
-  transition: filter 0.6s ease;
 }
-/* two raised panels, picked out in light and shadow */
-.hw-door-panes {
-  position: absolute;
-  inset: 14px 16px 10px;
-  border-radius: 999px 999px 3px 3px / 26px 26px 3px 3px;
-  box-shadow:
-    inset 1px 1px 0 var(--hw-panel-line),
-    inset -1px -1px 0 var(--hw-panel-light),
-    1px 1px 0 var(--hw-panel-light),
-    -1px -1px 0 var(--hw-panel-line);
-  opacity: 0.7;
+.hw-card--stopped .hw-card-stage,
+.hw-card--down .hw-card-stage,
+.hw-card--unknown .hw-card-stage {
+  background: var(--hw-bg-sunken);
 }
-.hw-door-tile {
-  position: relative;
-  z-index: 1;
-  margin-top: -10px;
+
+.hw-card-icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 15px;
+  overflow: hidden;
+  filter: drop-shadow(0 4px 8px color-mix(in oklab, var(--hw-paint-shade) 35%, transparent));
+  transition:
+    filter 0.6s ease,
+    opacity 0.6s ease;
 }
-/* a screenshot is the door's glass: set in the panels' frame, the paint, knob and plate around it (D55) */
-.hw-door-glass {
-  position: absolute;
-  /* clear of the knob, on the stile to the right */
-  inset: 14px 34px 10px 18px;
-  width: calc(100% - 52px);
-  height: calc(100% - 24px);
-  object-fit: cover;
-  object-position: top center;
-  border-radius: 999px 999px 3px 3px / 26px 26px 3px 3px;
-  box-shadow:
-    0 0 0 3px color-mix(in oklab, var(--paint), var(--hw-paint-shade) 30%),
-    inset 0 0 0 1px var(--hw-panel-line);
+.hw-card-icon img {
+  object-fit: contain;
 }
-.hw-door--screenshot .hw-door-panes {
-  display: none;
+.hw-card-icon--light {
+  background: var(--hw-paint-tile);
 }
-/* a generated card is a drawing of the whole door: it replaces the CSS one (D55) */
-.hw-door-card {
-  position: absolute;
-  inset: 0;
+.hw-card-icon--dark {
+  background: linear-gradient(
+    160deg,
+    color-mix(in oklab, var(--hue) 78%, var(--hw-paint-lift)),
+    color-mix(in oklab, var(--hue) 82%, var(--hw-paint-mute)) 45%,
+    color-mix(in oklab, var(--hue), var(--hw-paint-shade) 30%)
+  );
+}
+.hw-card-brand {
+  width: 38px;
+  height: 38px;
+  fill: var(--hw-paint-lift);
+}
+.hw-card-mono {
+  font-family: var(--hw-font-display);
+  font-weight: 650;
+  font-size: 27px;
+  font-variation-settings: 'opsz' 48;
+  letter-spacing: -0.01em;
+  color: var(--hw-paint-lift);
+}
+.hw-card-glyph {
+  font-size: 35px;
+  line-height: 1;
+}
+
+/* a screenshot or a generated card, in the icon's place (D55) */
+.hw-card-picture {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: top center;
+  transition:
+    filter 0.6s ease,
+    opacity 0.6s ease;
 }
-.hw-door--card .hw-door-panes,
-.hw-door--card .hw-door-knob {
-  display: none;
-}
-.hw-door-knob {
+
+.hw-card-badge {
   position: absolute;
-  right: 11%;
-  top: 56%;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, var(--hw-lamplight), var(--hw-accent) 60%, var(--hw-plate-edge));
-  box-shadow: 0 1px 1px var(--hw-panel-line);
+  left: calc(50% + 17px);
+  top: calc(50% + 15px);
+  overflow: visible;
+}
+.hw-card--picture .hw-card-badge {
+  left: auto;
+  top: auto;
+  right: 7px;
+  bottom: 7px;
+}
+.hw-card-badge-ring {
+  fill: var(--hw-bg-raised);
+  stroke: var(--hw-bg-raised);
+  stroke-width: 7;
+  stroke-linejoin: round;
+}
+.hw-card-badge-solid {
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+.hw-card-badge-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+}
+.hw-state--unknown .hw-card-badge-line {
+  stroke-dasharray: 3.4 3.4;
 }
 
-/* the light behind the door: a sliver down the latch side, brightest at the gap and fading into the room */
-.hw-door-light {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 0;
-  background: linear-gradient(90deg, transparent, var(--hw-glow) 35%, var(--hw-lamplight) 80%, var(--hw-lamplight));
-  transition: width 0.6s ease;
+/* the state on the icon itself: faded when off, drained when down. Never the only sign of it. */
+.hw-card--stopped :is(.hw-card-icon, .hw-card-picture) {
+  filter: saturate(0.25);
+  opacity: 0.72;
 }
-
-.hw-door-boards {
-  display: none;
+.hw-card--down :is(.hw-card-icon, .hw-card-picture) {
+  filter: saturate(0.12) brightness(0.62);
 }
-
-/* healthy: ajar, a sliver of warm light, and its spill across the floor in front */
-.hw-door--healthy .hw-door-light {
-  width: 10%;
+:root[data-theme='light'] .hw-card--down :is(.hw-card-icon, .hw-card-picture) {
+  filter: saturate(0.12) brightness(0.85);
+  opacity: 0.75;
 }
-.hw-door--healthy .hw-door-panel {
-  box-shadow: 10px 6px 26px -14px var(--hw-glow);
+.hw-card--unknown :is(.hw-card-icon, .hw-card-picture) {
+  filter: saturate(0.4);
+  opacity: 0.5;
 }
-.hw-door--healthy::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  top: 114px;
-  right: 0;
-  width: 75%;
-  height: 90px;
-  border-radius: 0 0 var(--hw-radius) 0;
-  background: radial-gradient(ellipse 70% 60% at 92% 0%, var(--hw-glow), transparent 72%);
-  opacity: 0.55;
-  pointer-events: none;
+.hw-card--starting :is(.hw-card-icon, .hw-card-picture) {
+  animation: hw-breathe 1.6s ease-in-out infinite alternate;
 }
-
-/* unhealthy: the light flickers, in the warning tone */
-.hw-door--unhealthy .hw-door-light {
-  width: 7%;
-  background: linear-gradient(90deg, transparent, var(--hw-unhealthy) 70%);
-  animation: hw-flicker 4.5s steps(1) infinite;
-}
-@keyframes hw-flicker {
-  0%,
-  100% {
-    opacity: 0.9;
-  }
-  8% {
-    opacity: 0.35;
-  }
-  11% {
-    opacity: 0.85;
-  }
-  13% {
-    opacity: 0.4;
-  }
-  16%,
-  60% {
-    opacity: 0.9;
-  }
-  62% {
+@keyframes hw-breathe {
+  from {
     opacity: 0.5;
   }
 }
 
-/* starting: the door opening, light coming up */
-.hw-door--starting .hw-door-light {
-  animation: hw-open 2.4s ease-in-out infinite alternate;
-}
-@keyframes hw-open {
-  from {
-    width: 0;
-  }
-  to {
-    width: 9%;
-  }
-}
-
-/* stopped: closed, calm, a little faded. Never red (D12). */
-.hw-door--stopped .hw-door-panel {
-  filter: saturate(0.32) brightness(0.86);
-}
-:root[data-theme='light'] .hw-door--stopped .hw-door-panel {
-  filter: saturate(0.3) brightness(1.04) contrast(0.86);
-}
-
-/* down: dark and boarded up, the one alarm */
-.hw-door--down {
-  border-color: color-mix(in oklab, var(--hw-down) 50%, var(--hw-line));
-}
-.hw-door--down .hw-door-panel {
-  filter: saturate(0.18) brightness(0.42);
-}
-:root[data-theme='light'] .hw-door--down .hw-door-panel {
-  filter: saturate(0.2) brightness(0.55);
-}
-.hw-door--down .hw-door-boards {
-  display: block;
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  background:
-    linear-gradient(10deg, transparent 40%, var(--hw-board) 40% 49%, transparent 49%),
-    linear-gradient(-12deg, transparent 57%, var(--hw-board) 57% 66%, transparent 66%);
-  opacity: 0.92;
-}
-
-/* unknown (a prober is running but hasn't reached it): a door in shadow, drawn as an outline */
-.hw-door--unknown .hw-door-panel {
-  background: transparent;
-  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--paint) 70%, var(--hw-line-strong));
-}
-.hw-door--unknown .hw-door-panes {
-  opacity: 0.35;
-}
-/* not checked at all (no prober): a closed door in its own paint, nothing implied */
-.hw-door--unchecked .hw-door-panel {
-  filter: saturate(0.75);
-}
-
-.hw-door-body {
-  display: flex;
-  flex-direction: column;
-  padding: 10px 4px 0;
-  min-width: 0;
-}
-.hw-door-name {
+.hw-card-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   margin: 0;
-  padding-right: 22px;
   font-family: var(--hw-font-display);
   font-size: 16.5px;
   font-weight: 600;
   font-variation-settings: 'opsz' 24;
   line-height: 1.25;
   letter-spacing: 0.002em;
-  white-space: nowrap;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
   overflow: hidden;
-  text-overflow: ellipsis;
 }
-.hw-door-sub {
-  margin-top: 1px;
+.hw-card-sub {
+  margin-top: 2px;
   font-size: 12px;
   color: var(--hw-text-subtle);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.hw-door-sub--label {
+.hw-card-sub--label {
   font-family: var(--hw-font-mono);
   font-size: 11.5px;
   color: var(--hw-text-muted);
 }
-.hw-door-addr {
+/* the address is centred on the card; the copy button hangs beside it without pushing it off centre */
+.hw-card-addr {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 2px;
-  margin: 5px 0 0 -2px;
-  height: 24px;
-}
-.hw-door-url {
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  min-height: 24px;
+  margin-top: 3px;
+  padding: 0 24px;
   font-family: var(--hw-font-mono);
+}
+/* the port as well: it goes on a second line when the hostname leaves no room */
+.hw-card-addr:has(.hw-card-direct) {
+  padding: 0 22px 0 0;
+}
+.hw-card-url {
+  max-width: 100%;
   font-size: 12px;
   color: var(--hw-accent-text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  padding-left: 2px;
 }
-.hw-door-direct {
-  position: relative;
-  z-index: 2;
-  flex-shrink: 0;
-  margin-left: auto;
-  padding: 0 2px 0 8px;
-  font-family: var(--hw-font-mono);
-  font-size: 11px;
-  color: var(--hw-text-subtle);
-  text-decoration: none;
-  white-space: nowrap;
-}
-.hw-door-direct:hover,
-.hw-door-direct:focus-visible {
-  color: var(--hw-text-muted);
-  text-decoration: underline;
-}
-.hw-door--nourl .hw-door-url {
+.hw-card--nourl .hw-card-url {
   color: var(--hw-text-subtle);
   font-family: var(--hw-font-ui);
 }
-.hw-door-copy {
+.hw-card-direct {
+  position: relative;
+  flex-shrink: 0;
+  font-size: 11px;
+  color: var(--hw-text-subtle);
+  text-decoration: none;
+}
+.hw-card-direct:hover,
+.hw-card-direct:focus-visible {
+  color: var(--hw-text-muted);
+  text-decoration: underline;
+}
+.hw-card-copy {
+  position: absolute;
+  top: 0;
+  right: -2px;
   width: 24px;
   height: 24px;
   opacity: 0;
   transition: opacity 0.15s;
 }
-.hw-door:hover .hw-door-copy,
-.hw-door:focus-within .hw-door-copy {
-  opacity: 1;
-}
-.hw-door-more {
+.hw-card-more {
   position: absolute;
-  top: 120px;
-  right: 8px;
+  top: 12px;
+  right: 14px;
   width: 26px;
   height: 26px;
   opacity: 0.55;
 }
-.hw-door:hover .hw-door-more,
-.hw-door:focus-within .hw-door-more {
+/* over a picture it needs a ground of its own */
+.hw-card--picture .hw-card-more {
+  background: color-mix(in oklab, var(--hw-bg-raised) 82%, transparent);
+  opacity: 0.8;
+}
+.hw-card:hover :is(.hw-card-copy, .hw-card-more),
+.hw-card:focus-within :is(.hw-card-copy, .hw-card-more) {
   opacity: 1;
 }
 @media (hover: none) {
-  .hw-door-copy,
-  .hw-door-more {
+  .hw-card-copy,
+  .hw-card-more {
     opacity: 1;
   }
 }
 
-.hw-door-foot {
+/* the state and the figures share a line, or take one each when it's too narrow for both */
+.hw-card-foot {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
-  gap: 8px;
+  gap: 2px 8px;
   margin-top: 7px;
 }
-.hw-door-stats {
+.hw-card-stats {
   font-family: var(--hw-font-mono);
   font-variant-numeric: tabular-nums;
   font-size: 11.5px;
   color: var(--hw-text-subtle);
   white-space: nowrap;
 }
-.hw-door-error {
+.hw-card-stats:empty {
+  display: none;
+}
+.hw-card .hw-badges {
+  justify-content: center;
+}
+.hw-card-error {
   position: relative;
-  z-index: 2;
   margin: 9px 0 0;
   padding: 7px 9px;
   border-radius: var(--hw-radius-small);
@@ -1050,16 +1015,17 @@ kbd {
   border: 1px solid color-mix(in oklab, var(--hw-down) 30%, transparent);
   font-size: 12px;
   line-height: 1.4;
+  text-align: left;
   color: var(--hw-text);
   overflow-wrap: anywhere;
 }
-.hw-door-error-where {
+.hw-card-error-where {
   display: block;
   font-family: var(--hw-font-mono);
   font-size: 11px;
   color: var(--hw-down);
 }
-.hw-door-error-note {
+.hw-card-error-note {
   color: var(--hw-text-subtle);
 }
 
@@ -1095,19 +1061,6 @@ kbd {
   font-size: 24px;
   line-height: 1;
 }
-/* a registry-matched brand (D66): the mark is the hero, so it gets a bigger tile than a favicon or monogram, in the
-   same ink the monogram uses (the door's own paint, darkened) — the paint itself already carries the brand's hex. */
-.hw-tile--brand {
-  width: 56px;
-  height: 56px;
-  border-radius: 14px;
-}
-.hw-tile-brand {
-  width: 36px;
-  height: 36px;
-  fill: color-mix(in oklab, var(--paint), var(--hw-paint-shade) 30%);
-}
-
 /* ---------------------------------------------------------------------------------------------------------------- */
 /* the uptime bar                                                                                                    */
 /* ---------------------------------------------------------------------------------------------------------------- */
@@ -2187,6 +2140,9 @@ kbd {
     var(--hw-bg-raised);
   border-bottom: 1px solid var(--hw-line);
 }
+.hw-drawer-head.is-down {
+  border-bottom-color: color-mix(in oklab, var(--hw-down) 50%, var(--hw-line));
+}
 .hw-drawer-shot {
   display: block;
   width: 100%;
@@ -3193,9 +3149,6 @@ kbd {
     letter-spacing: 0.1em;
     gap: 4px 8px;
   }
-  .hw-door-stats {
-    font-size: 10.5px;
-  }
   .hw-brand-sep,
   .hw-brand-title,
   .hw-domains-btn-label {
@@ -3220,18 +3173,16 @@ kbd {
   .hw-counts .hw-count--stopped {
     display: none;
   }
-  .hw-doors {
+  .hw-cards {
     grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
     gap: 12px;
   }
-  .hw-door-panel {
-    height: 88px;
+  .hw-card-stage {
+    height: 96px;
   }
-  .hw-door--healthy::before {
-    top: 92px;
-  }
-  .hw-door-more {
-    top: 104px;
+  .hw-card-foot {
+    flex-direction: column;
+    align-items: center;
   }
   .hw-tray-main {
     flex-wrap: wrap;

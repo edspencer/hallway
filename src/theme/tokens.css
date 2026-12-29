@@ -28,7 +28,7 @@
   /* decoration only (rules, placeholders, the unknown state's outline): never body text */
   --hw-text-faint: #6f6358;
 
-  /* the accent: lamplight amber (door-number plates, focus, the light behind an open door) */
+  /* the accent: lamplight amber (port plates, focus, the lamplight in the illustrations) */
   --hw-accent: #f0b35a;
   /* the accent as text: on dark grounds the accent itself */
   --hw-accent-text: #f0b35a;
@@ -38,29 +38,27 @@
   /* text on amber */
   --hw-ink: #24180a;
 
-  /* door-number plates: brass on dark */
+  /* port plates: brass on dark */
   --hw-plate: linear-gradient(180deg, #f6c46e, #d99a45);
   --hw-plate-text: #24180a;
   --hw-plate-edge: rgba(36, 24, 10, 0.55);
 
-  /* door paint and woodwork, toned down so state colours always stand out */
+  /* the hallway's woodwork: the logo and the illustrations */
   --hw-door: #3a2f27;
   --hw-door-edge: #4c3e33;
   --hw-floor: #241d18;
-  --hw-board: #6b5a45;
-  /* what door paint darkens towards at its foot, and how far */
+  /* an app icon's plate (AppCard.tsx): what its colour darkens towards, and the light tile a glyph sits on */
   --hw-paint-shade: #0d0a07;
-  --hw-paint-shade-amount: 42%;
   --hw-paint-tile: rgba(255, 250, 240, 0.94);
-  /* a favicon's colour is mixed this far into a warm neutral before it becomes door paint, so it never shouts */
+  /* an icon's colour is mixed into a warm neutral before it covers any area, so it never shouts; the drawer's tint this far */
   --hw-paint-mute: #3a3029;
   --hw-paint-strength: 58%;
-  /* what door paint lightens towards at its head, the raised panels' edges, and a monogram's ink */
+  /* what the colour lightens towards, which is also a monogram's ink; and a small tile's edges */
   --hw-paint-lift: #fff3e0;
   --hw-panel-line: rgba(0, 0, 0, 0.22);
   --hw-panel-light: rgba(255, 240, 220, 0.09);
 
-  /* door paints for doors without a favicon colour, picked by a hash of the slug (src/lib/colour.ts) */
+  /* the colours of apps with no icon colour, picked by a hash of the slug (shared/icons.ts) */
   --hw-paint-0: #4f6b8a;
   --hw-paint-1: #7a5a8c;
   --hw-paint-2: #3f7a6e;
@@ -124,7 +122,7 @@
   --hw-glow: rgba(232, 160, 60, 0.32);
   --hw-ink: #24180a;
 
-  /* door-number plates: dark enamel on light */
+  /* port plates: dark enamel on light */
   --hw-plate: linear-gradient(180deg, #3d3026, #2a211b);
   --hw-plate-text: #f6d9a8;
   --hw-plate-edge: rgba(0, 0, 0, 0.35);
@@ -132,9 +130,7 @@
   --hw-door: #c9b49a;
   --hw-door-edge: #b39b7f;
   --hw-floor: #e3d6c3;
-  --hw-board: #a08a6e;
   --hw-paint-shade: #1e1611;
-  --hw-paint-shade-amount: 28%;
   --hw-paint-tile: rgba(255, 252, 246, 0.96);
   --hw-paint-mute: #8c7b69;
   --hw-paint-strength: 62%;
