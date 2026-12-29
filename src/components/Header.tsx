@@ -103,21 +103,21 @@ function CountLine({ c }: { c: Counts }) {
   return (
     <p className="hw-counts" aria-label={`${c.up} up, ${c.down} down, ${c.unhealthy} unhealthy, ${c.stopped} stopped`}>
       <span className="hw-count hw-count--healthy">
-        <span aria-hidden="true">●</span> <b className="hw-num">{c.up}</b> up
+        <span aria-hidden="true">●</span> <b className="hw-num">{c.up}</b> <span className="hw-count-word">up</span>
       </span>
       {c.down > 0 && (
         <span className="hw-count hw-count--down">
-          <span aria-hidden="true">■</span> <b className="hw-num">{c.down}</b> down
+          <span aria-hidden="true">■</span> <b className="hw-num">{c.down}</b> <span className="hw-count-word">down</span>
         </span>
       )}
       {c.unhealthy > 0 && (
         <span className="hw-count hw-count--unhealthy">
-          <span aria-hidden="true">▲</span> <b className="hw-num">{c.unhealthy}</b> unhealthy
+          <span aria-hidden="true">▲</span> <b className="hw-num">{c.unhealthy}</b> <span className="hw-count-word">unhealthy</span>
         </span>
       )}
       {c.stopped > 0 && (
         <span className="hw-count hw-count--stopped">
-          <span aria-hidden="true">○</span> <b className="hw-num">{c.stopped}</b> stopped
+          <span aria-hidden="true">○</span> <b className="hw-num">{c.stopped}</b> <span className="hw-count-word">stopped</span>
         </span>
       )}
     </p>

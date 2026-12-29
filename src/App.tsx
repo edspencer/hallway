@@ -1,12 +1,12 @@
 // The dashboard (docs/05-ui.md): the hallway. One GET /api/state paints it, SSE keeps it live (src/live.ts), and the
-// sections follow `dashboard.sections` in config.yaml: apps as doors, the observed tray ("Found running — not yet
+// sections follow `dashboard.sections` in config.yaml: apps as cards, the observed tray ("Found running — not yet
 // named"), and bookmarks by the front door. The tab title and favicon carry the status (D22).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { AppView, DashboardSection, FrontingResponse, ObservedListener, StateResponse } from '../shared/api';
 import { getFronting, getFrontingSetup, setHints, turnOnFronting } from './api';
 import { useAmbientStatus } from './ambient';
+import { AppCard } from './components/AppCard';
 import { Bookmarks, NewGroup } from './components/Bookmarks';
-import { Door } from './components/Door';
 import { Drawer } from './components/Drawer';
 import { FirstRun, Unreachable } from './components/Empty';
 import { Header } from './components/Header';
@@ -237,7 +237,7 @@ export function App() {
   const headerDomains =
     domains?.header === 'off' ? ({ state: 'off' } as const) : domains?.header === 'on' && domains.fronting ? ({ state: 'on', host: hostOfUrl(domains.fronting.dashboardUrl), tier: domains.fronting.trust ? TIER_LABEL[domains.fronting.trust] : null, tone: sum.tone, text: sum.text } as const) : null;
 
-  // with no apps yet, the tray leads: that's where the first doors come from
+  // with no apps yet, the tray leads: that's where the first apps come from
   let order: DashboardSection[] = cfg.dashboard.sections;
   if (!state.apps.length && order.includes('observed')) order = ['observed', ...order.filter((s) => s !== 'observed')];
 
@@ -250,11 +250,11 @@ export function App() {
               Apps
             </h2>
             <span className="hw-section-count">{found ? `${apps.length} of ${state.apps.length}` : state.apps.length}</span>
-            {!checking && <span className="hw-section-note">Health checks aren’t running, so no door has been checked yet.</span>}
+            {!checking && <span className="hw-section-note">Health checks aren’t running, so no app has been checked yet.</span>}
           </header>
-          <div className="hw-doors">
+          <div className="hw-cards">
             {apps.map((a: AppView) => (
-              <Door key={a.slug} app={a} checking={checking} onCopy={(u, w) => void copy(u, w)} onDetails={setDrawer} />
+              <AppCard key={a.slug} app={a} checking={checking} onCopy={(u, w) => void copy(u, w)} onDetails={setDrawer} />
             ))}
           </div>
         </section>

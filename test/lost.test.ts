@@ -26,8 +26,9 @@ after(async () => {
   for (const c of cleanups.reverse()) await c();
 });
 
-const BOOT_OLD = Date.parse('2026-09-21T08:00:00Z');
-const BOOT_NEW = Date.parse('2026-09-28T20:05:00Z');
+// relative to today: observations are pruned after 90 days (OBSERVED_RETENTION_MS), so fixed dates stop working
+const BOOT_NEW = Math.floor(Date.now() / 1000) * 1000 - 24 * 3600_000;
+const BOOT_OLD = BOOT_NEW - 7 * 24 * 3600_000;
 const iso = (t: number) => new Date(t).toISOString();
 const LAST_SCAN = BOOT_NEW - 3600_000; // the last scan before the machine went down
 

@@ -265,8 +265,8 @@ export const CONFIG_SCHEMA: Field = {
     },
     thumbnails: {
       t: 'object',
-      doc: 'The pictures on the doors.',
-      fields: { mode: { t: 'enum', values: ['favicon', 'screenshot', 'card'], default: 'favicon', doc: '`favicon`: the app\'s favicon on its door (a monogram if it has none). `screenshot`: a picture of each healthy app as the door\'s glass (run `hallway thumbs enable` first: it installs the browser). `card`: every door drawn as a generated card.' } },
+      doc: 'The pictures on the app cards.',
+      fields: { mode: { t: 'enum', values: ['favicon', 'screenshot', 'card'], default: 'favicon', doc: '`favicon`: the app\'s favicon (a monogram if it has none). `screenshot`: a picture of each healthy app (run `hallway thumbs enable` first: it installs the browser). `card`: a generated picture for every app: its icon, framework and `repo @ branch`.' } },
     },
     dashboard: {
       t: 'object',

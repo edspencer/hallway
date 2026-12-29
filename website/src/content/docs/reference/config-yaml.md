@@ -91,7 +91,7 @@ dashboard:
 | `scan.intervalSeconds` | `120` | Seconds between scans. |
 | `scan.includeEphemeralPorts` | `false` | Also show listeners on 49152–65535. |
 | `scan.minPort` | `1024` | Ignore ports below this. |
-| `thumbnails.mode` | `favicon` | The pictures on the doors. `favicon`: the app's favicon (a monogram if it has none). `screenshot`: a picture of each healthy app, as the door's glass; run `hallway thumbs enable` first, which installs the browser and sets this. `card`: every door drawn as a generated card with its name, address, framework and `repo @ branch`. See [Thumbnails](/concepts/thumbnails/). <span class="ms ms--shipped">v2</span> |
+| `thumbnails.mode` | `favicon` | The pictures on the app cards. `favicon`: the app's favicon (a monogram if it has none). `screenshot`: a picture of each healthy app; run `hallway thumbs enable` first, which installs the browser and sets this. `card`: every app drawn as a generated card with its icon, framework and `repo @ branch`. See [Thumbnails](/concepts/thumbnails/). <span class="ms ms--shipped">v2</span> |
 | `dashboard.title` | hostname | The page title. |
 | `dashboard.sections` | `[apps, observed, bookmarks]` | Which sections show, and in what order. |
 | `dashboard.theme` | `auto` | `auto` follows the system; or force `dark` or `light`. |

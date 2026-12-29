@@ -1,7 +1,7 @@
-// Keyboard-first (docs/05-ui.md, "Keyboard"): `/` filter, arrows between doors and chips, Enter opens (the links do
+// Keyboard-first (docs/05-ui.md, "Keyboard"): `/` filter, arrows between cards and chips, Enter opens (the links do
 // that natively, ⌘/Ctrl-Enter in a new tab), `c` copies the focused item's address, `i` opens its details, Esc backs
 // out one level, `?` shows the shortcuts. Arrow keys move spatially, to the nearest item in that direction, so they
-// work the same across the door grid, the observed rows and the bookmark chips.
+// work the same across the card grid, the observed rows and the bookmark chips.
 import { useEffect } from 'react';
 
 export interface KeyboardActions {

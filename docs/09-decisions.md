@@ -2090,3 +2090,29 @@ must refuse to run from a checkout unless `--from-checkout` is given, and should
 - **Rejected:** refusing checkouts for apps' jobs on Windows (each runs `hallway supervise` from this CLI) — an app's
   `run` or `start` isn't the contract's `install`, and a developer running Hallway from its checkout is its likeliest
   user there; refusing in `restart` and `start` too (they act on a job someone already installed).
+
+### D79 — The app card shows the app's icon, not a door (2026-12-29; amends D23, D55, D66)
+
+The author's request: the app's favicon should be the protagonist of its card instead of the door. The door was the
+same drawing on every card, and the one thing that tells apps apart was the smallest thing on it. Three variants were
+built and compared on real pages; the author picked A.
+
+- **The card** (`src/components/AppCard.tsx`, was `Door.tsx`): the icon at 64 px on a wash of its own colour, then the
+  name (two lines), `repo @ branch`, the address, the uptime bar, and the state with its figures. No door drawing.
+- **State still reads three ways.** Its shape sits on the icon's corner (ringed, the triangle too) and again in the
+  foot beside its word; colour comes on top. `down`, `stopped` and `unknown` dim the icon; only `down` has a red edge.
+- **How large an icon is drawn** (`iconFit`, `shared/icons.ts`): one that fills its square and has at least 64 px
+  stands by itself; a bare glyph gets a tile that contrasts with it; a small bitmap stays near its own size on a tile.
+  `AppView.thumbSize` (additive) carries the image's real pixels.
+- **The favicon lookup picks by real pixels** (`server/thumbs/favicon.ts`), read from the file's header, and keeps
+  looking until one has 128 px or scales. `sizes` is only a hint, and often missing or wrong.
+- **Generated cards are redrawn** (`server/thumbs/card.ts`): icon or monogram, framework, `repo @ branch`; no door, and
+  no name or address, which are printed right under it (nor `repo @ branch` when the dashboard prints that too). `DESIGN` is 3 and is part of the ETag, so cards cached by an
+  older version are never served again.
+- **The badges' explanations** (`orphaned`, `exposed`) sit above the card's link, so they can be hovered, and hang
+  within the card's width.
+- **The header at phone width**: the counts keep their shapes and figures and lose their words (still there for screen
+  readers), so they no longer run over the name.
+- **What stays of the hallway** (D23, D28): the name, the mark, the lamplight, the empty state, the copy.
+- **Rejected:** B and C, the other two variants of the same exploration; blowing small icons up to 64 px (a blur);
+  drawing brand marks (D66) on generated cards, whose registry lives in the browser (they get a monogram).

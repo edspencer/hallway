@@ -41,8 +41,8 @@ export interface StateProvider {
   scan?(): Promise<void>;
   /** Apps from other tools' registries (discovery adapters). */
   discovered?(): DiscoveredApp[];
-  /** A thumbnail for an app (`GET /api/apps/:slug/thumb`). */
-  thumb?(slug: string): { body: Uint8Array; contentType: string; etag: string; kind?: ThumbKind } | null;
+  /** A thumbnail for an app (`GET /api/apps/:slug/thumb`). `size`: a favicon's longer edge in pixels (null: it scales). */
+  thumb?(slug: string): { body: Uint8Array; contentType: string; etag: string; kind?: ThumbKind; size?: number | null } | null;
   /** Re-shoot screenshots now (`POST /api/thumbs/refresh`): one app, or every healthy one. Resolves with how many were taken. */
   refreshThumbs?(slug?: string): Promise<number>;
   /** A managed service is being started by the daemon: give it the start grace period (`◐ starting`, not down). */

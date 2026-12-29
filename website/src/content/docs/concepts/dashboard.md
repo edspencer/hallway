@@ -60,10 +60,11 @@ page, an API, a sign-in, a redirect, nothing at `/`, not HTTP); only what a brow
 
 Top to bottom:
 
-- **A thumbnail**: the app's favicon on a tile of its own dominant colour, or a monogram when it has none.
+- **The app's icon**, large, on a wash of its own colour; the mark of a well-known tool, or a monogram, when it has
+  none. The app's state is a small shape on its corner.
   <span class="ms ms--shipped">v2</span> Opt in to real screenshots (`hallway thumbs enable`) and each healthy app's
-  door gets a pane of glass showing the app itself, re-shot when the app restarts and every six hours. Or set
-  `thumbnails.mode: card` and every door is drawn as a generated card with its name, address, framework and
+  card shows the app itself, re-shot when the app restarts and every six hours. Or set
+  `thumbnails.mode: card` and every app is drawn as a generated card with its icon, framework and
   `repo @ branch`. See [Thumbnails](/concepts/thumbnails/).
 - **The name**, and for worktree siblings `repo @ branch` in smaller type.
 - **The address**, the main click target: `localhost:4321` in direct mode, `slides.localhost` in
@@ -112,9 +113,9 @@ Type a filter that matches exactly one thing and press Enter to open it: faster 
 
 ## The hallway
 
-The visual design is a **calm, well-lit hallway**. Each app is a numbered **door**; its port is the brass **door
-number**; its state shows in the door (ajar with lamplight for healthy, closed for stopped, dark for down). Unclaimed
-listeners are noises behind doors you didn't know were there; bookmarks hang by the front door. The theme is
+The visual design is a **calm, well-lit hallway**. Each app shows its own icon, lit by its
+own colour while it runs and dimmed when it doesn't. Unclaimed listeners are noises behind doors you didn't know were
+there; bookmarks hang by the front door. The theme is
 dark-first, a warm corridor at night with lamplight amber, with a daylit light theme.
 
 The imagery always sits *on top of* plain labels: "Claim", "Ignore" and "Down" stay as they are, and nobody has to

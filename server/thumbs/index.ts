@@ -16,19 +16,20 @@ import path from 'node:path';
 import type { AppConfig, ThumbKind } from '../../shared/api.js';
 import { VERSION, expandHome } from '../config.js';
 import { isLoopbackHost } from '../loopback.js';
-import { appUrl } from '../views.js';
 import { loadPlaywright, type PlaywrightLike } from './browser.js';
 import { type CardModel, cardEtag, cardSvg, svgToPng } from './card.js';
 import { Shots } from './shots.js';
 import type { EventBus } from '../events.js';
 import type { ProviderRegistry } from '../providers.js';
 import type { Store } from '../store/index.js';
-import { LIMITS, findFavicon, sniffImage, type FetchedIcon } from './favicon.js';
+import { LIMITS, findFavicon, imageSize, sniffImage, type FetchedIcon } from './favicon.js';
 
 export interface Icon {
   body: Uint8Array;
   contentType: string;
   etag: string;
+  /** Its longer edge in pixels; null when it scales (an SVG) or doesn't say. */
+  size: number | null;
 }
 
 /** How long an answer is good for, by kind of site. Local apps change and come and go; remote sites rarely do. */
@@ -94,7 +95,11 @@ export class IconCache {
     try {
       const meta = JSON.parse(fs.readFileSync(this.file(key, 'json'), 'utf8')) as Meta;
       if (meta.key !== key) return undefined; // a (vanishingly unlikely) hash collision
-      const icon = meta.contentType && meta.etag ? { body: new Uint8Array(fs.readFileSync(this.file(key, 'img'))), contentType: meta.contentType, etag: meta.etag } : null;
+      let icon: Icon | null = null;
+      if (meta.contentType && meta.etag) {
+        const body = new Uint8Array(fs.readFileSync(this.file(key, 'img')));
+        icon = { body, contentType: meta.contentType, etag: meta.etag, size: imageSize(body, meta.contentType) };
+      }
       const rec = { icon, checkedAt: meta.checkedAt };
       this.mem.set(key, rec);
       return rec;
@@ -139,7 +144,7 @@ export class IconCache {
         found = null;
       }
       const prev = this.mem.get(key);
-      const icon = found ? { body: found.body, contentType: found.contentType, etag: etagOf(found.body) } : null;
+      const icon = found ? { body: found.body, contentType: found.contentType, etag: etagOf(found.body), size: imageSize(found.body, found.contentType) } : null;
       const rec = { icon, checkedAt: this.now() };
       this.mem.set(key, rec);
       this.save(key, rec, found?.source ?? null);
@@ -183,15 +188,12 @@ export function iconSource(icon: string, pageUrl: string | null, home: string): 
 /**
  * Which tier an app's thumbnail is (D55). `favicon` (the default): the favicon, else none (the dashboard draws a
  * monogram). `screenshot`: the screenshot, else the favicon, else none. `card`: always the generated card. A card is
- * never a silent fallback: on a door it repeats the name printed under it, and a monogram reads better (D55).
+ * never a silent fallback: it's a look for every app at once (D55).
  */
 export function pickThumb(mode: ThumbKind, have: { screenshot: boolean; favicon: boolean; card: boolean }): ThumbKind | null {
   const order: ThumbKind[] = mode === 'screenshot' ? ['screenshot', 'favicon'] : mode === 'card' ? ['card'] : ['favicon'];
   return order.find((k) => have[k]) ?? null;
 }
-
-/** An address as a card shows it: no scheme, no trailing slash. */
-export const shortAddress = (url: string) => url.replace(/^[a-z]+:\/\//i, '').replace(/\/$/, '');
 
 export interface ThumbsOptions {
   store: Store;
@@ -270,21 +272,22 @@ export function startThumbs({ store, bus, providers, dir = path.join(store.home,
   const mode = () => store.currentConfig().thumbnails.mode;
 
   /** What a card shows for an app, or null for a slug that isn't an app. */
-  const cardModel = (slug: string): CardModel | null => {
-    const cfg = store.currentConfig();
+  const cardModel = (slug: string, icon: Icon | null): CardModel | null => {
     const e = store.apps.get(slug);
     const c = e?.value;
     const d = e ? null : providers.all('discovered').find((x) => x.slug === slug);
     if (!e && !d) return null;
     const at = c ?? d;
     const id = at ? providers.first('appIdentity', { slug, port: at.port, host: at.host }) : null;
-    const url = d?.url ?? (at ? appUrl(slug, at.port, at.host, cfg) : null);
-    return { slug, name: c?.name ?? d?.name ?? slug, address: url ? shortAddress(url) : null, framework: id?.framework ?? null, repo: id?.repo ?? null, branch: id?.branch ?? null };
+    // a worktree sibling's `repo @ branch` is printed under its name already (src/lib/status.ts, `subtitle`)
+    const where = id?.label ? null : id;
+    return { slug, name: c?.name ?? d?.name ?? slug, framework: id?.framework ?? null, repo: where?.repo ?? null, branch: where?.branch ?? null, icon: icon?.etag ?? null };
   };
   /** Drawn cards by slug: drawn when first asked for, again only when what they show changes. */
   const cards = new Map<string, { etag: string; body: Uint8Array }>();
   const card = (slug: string) => {
-    const m = cardModel(slug);
+    const icon = favicon(slug);
+    const m = cardModel(slug, icon);
     if (!m) return null;
     const etag = cardEtag(m);
     return {
@@ -295,7 +298,7 @@ export function startThumbs({ store, bus, providers, dir = path.join(store.home,
       get body(): Uint8Array {
         const had = cards.get(slug);
         if (had?.etag === etag) return had.body;
-        const body = new Uint8Array(svgToPng(cardSvg(m)));
+        const body = new Uint8Array(svgToPng(cardSvg(m, icon)));
         cards.set(slug, { etag, body });
         return body;
       },
@@ -357,7 +360,7 @@ export function startThumbs({ store, bus, providers, dir = path.join(store.home,
   };
 
   const unsub = bus.subscribe((e) => {
-    // a door just opened: its favicon is worth another look straight away
+    // an app just came up: its favicon is worth another look straight away
     if (e.type === 'state' && e.state === 'healthy') {
       shootDue(e.slug);
       const src = appSource(e.slug);
@@ -371,7 +374,7 @@ export function startThumbs({ store, bus, providers, dir = path.join(store.home,
     if (e.type === 'config') {
       const m = mode();
       if (m === lastMode) return;
-      // every door's picture may change kind: tell the dashboard about each
+      // every app's picture may change kind: tell the dashboard about each
       for (const a of shootable()) bus.emit({ type: 'thumb', slug: a.slug });
       // screenshots off: close the browser (disable is about to delete it) and forget the pictures
       if (lastMode === 'screenshot') void shots.reset();

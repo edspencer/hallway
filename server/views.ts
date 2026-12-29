@@ -37,10 +37,10 @@ export function appUrl(slug: string, port: number, host: string, cfg: HallwayCon
   return `http://${shown}:${port}`;
 }
 
-/** An app's thumbnail ETag and kind, without drawing it. */
-function thumbOf(providers: ProviderRegistry, slug: string): Pick<AppView, 'thumb' | 'thumbKind'> {
+/** An app's thumbnail ETag, kind and size, without drawing it. */
+function thumbOf(providers: ProviderRegistry, slug: string): Pick<AppView, 'thumb' | 'thumbKind' | 'thumbSize'> {
   const t = providers.first('thumb', slug);
-  return { thumb: t?.etag ?? null, thumbKind: t ? (t.kind ?? 'favicon') : null };
+  return { thumb: t?.etag ?? null, thumbKind: t ? (t.kind ?? 'favicon') : null, thumbSize: t?.size ?? null };
 }
 
 export interface ViewContext {

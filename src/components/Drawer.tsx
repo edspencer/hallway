@@ -7,12 +7,12 @@ import type { AppHistory, AppView, Expected, HistoryWindow, StateResponse } from
 import { getHistory, patchApp, thumbUrl } from '../api';
 import { paintFor } from '../lib/colour';
 import { ORPHANED_HINT, ago, displayUrl, duration, exposedHint, millis, percent, supervisedBy, tildify } from '../lib/format';
-import { STATE_META, doorState, isScanning } from '../lib/status';
+import { STATE_META, shownState, isScanning } from '../lib/status';
 import { CloseIcon, CopyIcon, ExternalIcon } from './icons';
 import { LatencyChart } from './LatencyChart';
 import { ProblemNote } from './Problems';
 import { StateMark } from './StateMark';
-import { Tile, isGlyph, useImageColour } from './Tile';
+import { Tile, isGlyph, useIconLook } from './Tile';
 import { UptimeBar } from './UptimeBar';
 
 export interface DrawerProps {
@@ -32,12 +32,12 @@ const WINDOWS: { w: HistoryWindow; label: string }[] = [
 
 export function Drawer({ app, state, home, onClose, onCopy, onSaved }: DrawerProps) {
   const ref = useRef<HTMLElement>(null);
-  const s = doorState(app);
+  const s = shownState(app);
   const checking = state.daemon.providers.health;
   const thumb = app.thumb ? thumbUrl(app.slug, app.thumb) : null;
   // the drawer already says what a generated card says, so it shows only a favicon or a screenshot (D55)
   const kind = thumb ? (app.thumbKind ?? 'favicon') : null;
-  const colour = useImageColour(kind === 'card' ? null : thumb);
+  const colour = useIconLook(kind === 'card' ? null : thumb)?.colour ?? null;
   const glyph = isGlyph(app.config?.icon) ? app.config!.icon : null;
 
   // focus moves into the drawer, stays there, and goes back where it was when it closes
@@ -64,7 +64,7 @@ export function Drawer({ app, state, home, onClose, onCopy, onSaved }: DrawerPro
     <div className="hw-drawer-wrap">
       <div className="hw-drawer-backdrop" onClick={onClose} aria-hidden="true" />
       <aside className="hw-drawer" role="dialog" aria-modal="true" aria-labelledby="hw-drawer-title" tabIndex={-1} ref={ref} style={{ '--paint': paintFor(app.slug, colour) } as CSSProperties}>
-        <header className={`hw-drawer-head hw-door--${!checking && s === 'unknown' ? 'unchecked' : s}`}>
+        <header className={`hw-drawer-head${s === 'down' ? ' is-down' : ''}`}>
           <Tile name={app.name} src={kind === 'favicon' ? thumb : null} glyph={glyph} className="hw-drawer-tile" />
           <div className="hw-drawer-titles">
             <h2 id="hw-drawer-title">{app.name}</h2>

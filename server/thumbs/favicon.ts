@@ -1,5 +1,5 @@
 // Finding a site's favicon (docs/05-ui.md, "Thumbnails", tier 1): fetch the page once, read its `<link rel="icon">`,
-// `apple-touch-icon` and web-app manifest icons, fall back to `/favicon.ico`, and take the largest that loads. Pure
+// `apple-touch-icon` and web-app manifest icons, fall back to `/favicon.ico`, and take the largest that loads (by its own pixels). Pure
 // parsing is split from fetching so it can be tested without a network. The dominant colour of the tile is picked in
 // the dashboard, from the image itself (src/lib/colour.ts): that needs a decoder, and the browser already has one.
 
@@ -21,6 +21,9 @@ export interface FetchedIcon {
 
 /** Limits for one lookup: a favicon is never worth waiting on or holding much memory for. */
 export const LIMITS = { timeoutMs: 4000, maxPageBytes: 512 * 1024, maxIconBytes: 512 * 1024, maxCandidates: 4 };
+
+/** Large enough: an app card draws an icon at 64 px, 128 on a high-density screen. */
+const ENOUGH = 128;
 
 const attr = (tag: string, name: string) => {
   const m = new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i').exec(tag);
@@ -122,6 +125,41 @@ export function sniffImage(b: Uint8Array): string | null {
   return null;
 }
 
+/**
+ * An image's longer edge in pixels, from its header; null when it scales (an SVG) or doesn't say. An `.ico` is its
+ * largest frame, which is the one a browser draws.
+ */
+export function imageSize(b: Uint8Array, type: string): number | null {
+  const v = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  const ascii = (at: number, n: number) => String.fromCharCode(...b.subarray(at, at + n));
+  try {
+    if (type === 'image/png') return Math.max(v.getUint32(16), v.getUint32(20)) || null;
+    if (type === 'image/gif') return Math.max(v.getUint16(6, true), v.getUint16(8, true)) || null;
+    if (type === 'image/x-icon') {
+      let best = 0;
+      // each directory entry is 16 bytes, its first two the width and height (0 means 256)
+      for (let i = 0; i < v.getUint16(4, true) && 6 + i * 16 + 1 < b.length; i++) best = Math.max(best, b[6 + i * 16]! || 256, b[7 + i * 16]! || 256);
+      return best || null;
+    }
+    if (type === 'image/webp') {
+      const kind = ascii(12, 4);
+      if (kind === 'VP8X') return Math.max(v.getUint32(24, true) & 0xffffff, v.getUint32(26, true) >>> 8) + 1;
+      if (kind === 'VP8L') return Math.max(v.getUint32(21, true) & 0x3fff, (v.getUint32(21, true) >>> 14) & 0x3fff) + 1;
+      if (kind === 'VP8 ') return Math.max(v.getUint16(26, true) & 0x3fff, v.getUint16(28, true) & 0x3fff) || null;
+    }
+    if (type === 'image/jpeg') {
+      // walk the segments to the frame header (SOF0–SOF15, less the three that aren't frames)
+      for (let at = 2; b[at] === 0xff; at += 2 + v.getUint16(at + 2)) {
+        const m = b[at + 1]!;
+        if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) return Math.max(v.getUint16(at + 5), v.getUint16(at + 7)) || null;
+      }
+    }
+  } catch {
+    /* cut short: no size */
+  }
+  return null;
+}
+
 /** Read a body up to `max` bytes; null if it's larger. */
 async function readCapped(res: Response, max: number): Promise<Uint8Array | null> {
   const len = Number(res.headers.get('content-length') ?? 0);
@@ -207,10 +245,18 @@ export async function findFavicon(pageUrl: string, opts: LookupOptions = {}): Pr
     /* an odd URL: no default */
   }
 
+  // what a page says about its icons' sizes is often missing or wrong, so a small one isn't the answer until the
+  // others have been looked at
+  let best: { icon: FetchedIcon; size: number } | null = null;
+  const enough = (icon: FetchedIcon) => {
+    const size = imageSize(icon.body, icon.contentType) ?? Infinity;
+    if (!best || size > best.size) best = { icon, size };
+    return size >= ENOUGH;
+  };
   for (const c of rankCandidates(cands).slice(0, LIMITS.maxCandidates)) {
     if (c.url.startsWith('data:')) {
       const d = dataUrlImage(c.url);
-      if (d) return d;
+      if (d && enough(d)) break;
       continue;
     }
     try {
@@ -221,10 +267,10 @@ export async function findFavicon(pageUrl: string, opts: LookupOptions = {}): Pr
       }
       const body = await readCapped(res, LIMITS.maxIconBytes);
       const type = body && body.byteLength ? sniffImage(body) : null;
-      if (body && type) return { body, contentType: type, source: res.url || c.url };
+      if (body && type && enough({ body, contentType: type, source: res.url || c.url })) break;
     } catch {
       /* try the next one */
     }
   }
-  return null;
+  return (best as { icon: FetchedIcon } | null)?.icon ?? null;
 }

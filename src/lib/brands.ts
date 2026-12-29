@@ -1,5 +1,5 @@
-// Brand icons for doors with no favicon (docs/05-ui.md "Thumbnails"; D66): when `icon: auto` finds no favicon, a
-// registry match gives the door a recognisable mark instead of a plain monogram — the motivating case is Ollama,
+// Brand icons for apps with no favicon (docs/05-ui.md "Thumbnails"; D66): when `icon: auto` finds no favicon, a
+// registry match gives the app a recognisable mark instead of a plain monogram — the motivating case is Ollama,
 // whose server just answers "Ollama is running" with no icon of its own. Everything here is pure and runs entirely
 // in the dashboard: the hints it needs (process, command, supervisor label, name, port) are already on `AppView`
 // (`identity`, `config`), so no server change is needed to resolve a match.

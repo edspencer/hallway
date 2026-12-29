@@ -118,7 +118,8 @@ server/            the daemon and CLI (Node, TypeScript ESM, Hono)
                    question), doctor.ts (networking checks), tld.ts, probe.ts, names.ts (publicUrl: every link)
   platform/fronting-*.ts  the OS-specific recipes: Linux's 443/80 redirect (nftables), trust system-wide or for the
                    user only, the resolver, removing an older macOS install's pf redirect
-shared/            types used by both server/ and src/ (no imports, no Node or DOM APIs): api.ts is the API contract
+shared/            used by both server/ and src/ (no imports, no Node or DOM APIs): api.ts is the API contract; icons.ts is
+                   what an app's icon looks like (colours, monogram, how large it's drawn: `iconFit`, D79)
 assets/fonts/      the generated card's fonts (static OFL instances; scripts/card-fonts.py makes them)
 AGENT-GUIDE.md     the guide for coding agents (shipped; its file reference is generated: npm run sync:guide)
 src/               the dashboard (React, built by Vite into dist/web)
@@ -126,10 +127,10 @@ src/               the dashboard (React, built by Vite into dist/web)
   live.ts          GET /api/state, then SSE: refetch what each event names, reconnect with backoff
   api.ts           the client for the HTTP API (writes return conflict/invalid results for the forms)
   keyboard.ts      `/`, arrows (spatial), `c`, `i`, Esc, `?`;  ambient.ts: tab title + canvas favicon (D22)
-  components/      Door (app card), UptimeBar, LatencyChart, Drawer, Lost (the banner), LocalDomains (the panel and
+  components/      AppCard (the icon card, D79), UptimeBar, LatencyChart, Drawer, Lost (the banner), LocalDomains (the panel and
                    the header's dialog, D63), Observed tray (grouped, D73), Bookmarks,
                    Header, Problems, Empty, …
-  lib/             pure logic, tested under node: status counts, formatting, filter, door paint, the observed tray's
+  lib/             pure logic, tested under node: status counts, formatting, filter, app colours, the observed tray's
                    groups and row headings (tray.ts, D73)
   theme/tokens.css every colour, typeface and radius (theme.ts applies `dashboard.theme`)
   brand/           the provisional mark
