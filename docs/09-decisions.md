@@ -2107,7 +2107,7 @@ built and compared on real pages; the author picked A.
 - **The favicon lookup picks by real pixels** (`server/thumbs/favicon.ts`), read from the file's header, and keeps
   looking until one has 128 px or scales. `sizes` is only a hint, and often missing or wrong.
 - **Generated cards are redrawn** (`server/thumbs/card.ts`): icon or monogram, framework, `repo @ branch`; no door, and
-  no name or address, which are printed right under it. `DESIGN` is 3 and is part of the ETag, so cards cached by an
+  no name or address, which are printed right under it (nor `repo @ branch` when the dashboard prints that too). `DESIGN` is 3 and is part of the ETag, so cards cached by an
   older version are never served again.
 - **The badges' explanations** (`orphaned`, `exposed`) sit above the card's link, so they can be hovered, and hang
   within the card's width.

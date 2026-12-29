@@ -279,7 +279,9 @@ export function startThumbs({ store, bus, providers, dir = path.join(store.home,
     if (!e && !d) return null;
     const at = c ?? d;
     const id = at ? providers.first('appIdentity', { slug, port: at.port, host: at.host }) : null;
-    return { slug, name: c?.name ?? d?.name ?? slug, framework: id?.framework ?? null, repo: id?.repo ?? null, branch: id?.branch ?? null, icon: icon?.etag ?? null };
+    // a worktree sibling's `repo @ branch` is printed under its name already (src/lib/status.ts, `subtitle`)
+    const where = id?.label ? null : id;
+    return { slug, name: c?.name ?? d?.name ?? slug, framework: id?.framework ?? null, repo: where?.repo ?? null, branch: where?.branch ?? null, icon: icon?.etag ?? null };
   };
   /** Drawn cards by slug: drawn when first asked for, again only when what they show changes. */
   const cards = new Map<string, { etag: string; body: Uint8Array }>();
