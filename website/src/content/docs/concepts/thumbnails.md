@@ -1,21 +1,25 @@
 ---
 title: Thumbnails
-description: "The picture on each door: a favicon by default, opt-in screenshots (hallway thumbs enable), or generated cards."
+description: "The picture on each app card: a favicon by default, opt-in screenshots (hallway thumbs enable), or generated cards."
 ---
 
-Every app's door on the [dashboard](/concepts/dashboard/) carries a picture. Which kind is `thumbnails.mode` in
+Every app card on the [dashboard](/concepts/dashboard/) carries a picture. Which kind is `thumbnails.mode` in
 [`config.yaml`](/reference/config-yaml/):
 
-| `thumbnails.mode` | The door shows |
+| `thumbnails.mode` | The card shows |
 | --- | --- |
-| `favicon` (the default) | The app's favicon on a small tile; a monogram on a colour derived from the slug if it has none. |
-| `screenshot` | A screenshot of the app as the door's pane of glass. An app with no screenshot yet falls back to its favicon. |
-| `card` | Every door drawn as a generated card: the app's name, address, framework and `repo @ branch`. |
+| `favicon` (the default) | The app's own icon, large, on a wash of its colour; if it has none, the mark of a well-known tool, or a monogram on a colour derived from the slug. |
+| `screenshot` | A screenshot of the app. An app with no screenshot yet falls back to its favicon. |
+| `card` | A generated card for every app: its icon, framework and `repo @ branch`. |
 
 ## Favicons
 
 <span class="ms ms--v0">v0</span> The default needs nothing. Hallway fetches each app's favicon (and each bookmark's),
-caches it in the data home (`cache/favicons/`), and paints the door with the icon's dominant colour.
+caches it in the data home (`cache/favicons/`), and washes the card with the icon's dominant colour.
+
+It picks the largest icon the app offers. A small one (under 64 pixels) or a bare glyph on a transparent background is
+drawn on a tile instead of being stretched, so for the best result give your app an SVG favicon or an
+`apple-touch-icon`.
 
 ## Screenshots
 
@@ -48,8 +52,8 @@ How screenshots behave:
 
 ## Generated cards
 
-<span class="ms ms--shipped">v2</span> With `thumbnails.mode: card`, every door is drawn as a card: the app's name,
-its address on a brass plate, its framework and `repo @ branch`, on the door's own paint. The daemon renders it with
+<span class="ms ms--shipped">v2</span> With `thumbnails.mode: card`, every app is drawn as a card: its icon (or
+monogram), its framework and `repo @ branch`, on a wash of its colour. The daemon renders it with
 fonts bundled in the package, so it looks the same on every machine, and needs no browser.
 
 ```yaml
@@ -58,7 +62,7 @@ thumbnails:
   mode: card
 ```
 
-`card` is a look you choose for every door, not a fallback: in the other modes an app with no favicon keeps its
+`card` is a look you choose for every app, not a fallback: in the other modes an app with no favicon keeps its
 monogram. The drawer doesn't repeat the card, since it already shows everything a card says.
 
 ## From the API

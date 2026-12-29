@@ -44,17 +44,20 @@ npm run check-links                 # after a build: every internal link and #fr
 ## Screenshots
 
 `src/assets/shots/` holds real captures of the dashboard (and `../docs/media/dashboard.png`, the root README's), all
-taken from a built Hallway 0.3.0 with staged data, never from anyone's real machine:
+taken from a built Hallway (0.14.0 plus the icon cards, D79; `bookmarks.png` is still from 0.3.0) with staged data,
+never from anyone's real machine:
 
 - a throwaway `HOME` and `HALLWAY_HOME`, with `dashboard.title: my-laptop`;
 - demo apps served by `python3 -m http.server` from `~/Code/<name>` directories with generic names (one git repo
   with a second worktree, for `repo @ branch`), two declared apps deliberately not running (one `down`, one
   `stopped`), and `example.com` bookmarks;
 - every other listener on the capturing machine in `ignore.yaml` by port, so the observed tray shows only the demo;
-- `hallway thumbs enable` for the screenshots on the doors, and an uptime history seeded through `UptimeStore.add`
-  (90 days of five-minute samples) so the bars and the 90-day view aren't empty;
+- the default `thumbnails.mode: favicon`, a different SVG favicon for each demo app, and an uptime history seeded
+  straight into `state/health.sqlite` (24 hours of samples, 90 days of rollups) so the bars and the 90-day view aren't empty;
 - for "Lost at last reboot", a simulated reboot: the daemon stopped, three demo servers killed, `state/boot.json`'s
   boot time and every `lastSeen` in `state/observed.json` moved before the machine's boot time, the daemon started.
+  On a machine that has been up for over 90 days those observations are pruned, so the current capture has
+  `state/lost.json` written by hand instead (from real observations of the same three servers).
 
 Captured with Playwright at 2× (`deviceScaleFactor: 2`) in the dark theme (the landing page is always dark). Check
 every pixel for host names, paths and user names before committing one: the repository is public.

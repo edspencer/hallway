@@ -4,16 +4,16 @@ description: The five states an app can be in, how probes decide, and why "stopp
 ---
 
 Every app has one current state <span class="ms ms--v0">v0</span>. In the dashboard each state is shown with a
-colour, a shape **and** a word, never colour alone, and in the [hallway imagery](/why-the-name/#the-hallway) as a
-door.
+colour, a shape **and** a word, never colour alone. The shape is on the corner of the app's icon and again beside the
+word.
 
-| State | Meaning | Door | Tone |
+| State | Meaning | On the card | Tone |
 | --- | --- | --- | --- |
-| <span class="state state--healthy">● healthy</span> | Responding as expected | Ajar, a sliver of warm light showing | Calm, positive |
-| <span class="state state--unhealthy">▲ unhealthy</span> | Listening but failing: HTTP 5xx, the health path not answering as expected, or a timeout | Light flickering behind it | Warning |
-| <span class="state state--down">■ down</span> | Should be running, and is not listening | Dark, boarded up | **Alarm: the only red state** |
-| <span class="state state--stopped">○ stopped</span> | Not listening, and that is fine | Closed | Neutral, quiet |
-| <span class="state state--unknown">◌ unknown</span> | Not probed yet | In shadow | Neutral |
+| <span class="state state--healthy">● healthy</span> | Responding as expected | The icon in full colour | Calm, positive |
+| <span class="state state--unhealthy">▲ unhealthy</span> | Listening but failing: HTTP 5xx, the health path not answering as expected, or a timeout | The icon in full colour, an amber triangle | Warning |
+| <span class="state state--down">■ down</span> | Should be running, and is not listening | The icon dimmed, a red edge | **Alarm: the only red state** |
+| <span class="state state--stopped">○ stopped</span> | Not listening, and that is fine | The icon dimmed | Neutral, quiet |
+| <span class="state state--unknown">◌ unknown</span> | Not probed yet | The icon dimmed, a dashed outline | Neutral |
 
 A [managed service](/concepts/services/) that has just been started shows a short-lived
 <span class="state state--starting">◐ starting</span> for a grace period (30 seconds by default) before "not

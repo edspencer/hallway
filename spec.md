@@ -85,7 +85,7 @@ Full rationale for each is in [docs/09-decisions.md](docs/09-decisions.md).
 | D20 | Default daemon port **4255** ("HALL" on a phone keypad). Was 7724 ("SPAG") under the old name. |
 | D21 | **`hallway run`** is the one command agents use to start a server: launchd-owned, stable port, prints URL, exits. |
 | D22 | The **tab title and favicon** show when something is down. |
-| D23 | Visual identity: **the hallway** — each app is a numbered door; door states show health; bookmarks hang by the front door. **Approved as the working direction (D28); final logo/palette/typeface sign-off pending** (replaces the old motorway-signage identity). |
+| D23 | Visual identity: **the hallway** — each app is a numbered door; door states show health; bookmarks hang by the front door (app cards are no longer drawn as doors: D79). **Approved as the working direction (D28); final logo/palette/typeface sign-off pending** (replaces the old motorway-signage identity). |
 | D24 | Docs use `.internal` for every custom-domain example. |
 | D25 | Licence: **MIT**. |
 | D26 | OS specifics sit behind a **platform abstraction** (`server/platform/`); **Linux is supported from v0** alongside macOS (primary). Anything not yet run on a Mac is marked "unverified on macOS". |
@@ -108,8 +108,9 @@ Full rationale for each is in [docs/09-decisions.md](docs/09-decisions.md).
 | D58 | **Windows: supported where feasible, best effort.** Native, no administrator rights, checked on CI's hosted runners; in stages (baseline, scanner, scheduled-task services); fronted mode out of scope there. |
 | D63 | **Local domains are discoverable:** the startup banner (TTY only; `--quiet` stays one line), a dismissible dashboard panel (`dashboard.hints` in `config.yaml`), a header control showing doctor's networking checks once on, and doctor's `info` line. The dashboard reports; only `hallway setup` changes anything. |
 | D65 | **Fronted mode in three tiers** (named by D70): User certificate (trust for your account only; macOS asks for your own Touch ID), System-wide certificate (admin; custom domains), No HTTPS (plain HTTP). On macOS launchd binds loopback 443/80 for user LaunchAgents in every tier, and Node forwarders (`hallway forward`) hand connections to Caddy; the pf redirect is retired. Linux: nftables in System-wide only, otherwise links carry Caddy's port. |
-| D66 | **Brand marks for doors with no favicon:** with `icon: auto` and no favicon, a curated registry (generated from the `simple-icons` devDependency, nothing at run time) is matched client-side against the process, command, supervisor label, name and, last, a well-known port; `icon: si:<slug>` picks one explicitly. The floating port plate on the door face is dropped: the address line already shows the port. |
+| D66 | **Brand marks for apps with no favicon:** with `icon: auto` and no favicon, a curated registry (generated from the `simple-icons` devDependency, nothing at run time) is matched client-side against the process, command, supervisor label, name and, last, a well-known port; `icon: si:<slug>` picks one explicitly. The floating port plate on the door face is dropped: the address line already shows the port. |
 | D70 | **The tiers are User certificate, System-wide certificate and No HTTPS** (`--trust user|system|none` unchanged). **User certificate is always recommended**, on every platform and for every user; System-wide certificate is for custom domains, other accounts and tools with their own CA list. The dashboard shows them as a settings list, User certificate chosen and open. |
+| D79 | **The app card shows the app's icon, not a door:** 64 px on a wash of its own colour, the state's shape on its corner and again with its word; a screenshot or a generated card (redrawn without door, name or address) takes its place. The hallway identity (name, mark, light, copy) stays. Amends D23, D55, D66. |
 
 ## 5. Glossary
 

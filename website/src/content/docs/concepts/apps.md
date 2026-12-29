@@ -126,7 +126,7 @@ observation:
 
 ### Exposed
 
-A listener marked **On your network** (on an app's door, **exposed**) is listening on all network interfaces (`*:4321` or `0.0.0.0:4321`), not just on this
+A listener marked **On your network** (on an app's card, **exposed**) is listening on all network interfaces (`*:4321` or `0.0.0.0:4321`), not just on this
 machine, so other devices on your network can reach it. That is sometimes what you want (testing on a phone), but a
 dev server usually doesn't need it. If it isn't intended, bind it to `127.0.0.1`: most dev servers take a `--host`
 option or a `HOST` variable. Hover over or focus the badge for the address it's bound to; the detail drawer shows it

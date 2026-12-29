@@ -2,19 +2,19 @@
 /**
  * Shot — a real capture of the dashboard, framed like the mock-ups (Mock.astro) so the two sit together.
  *
- * The captures in src/assets/shots/ were taken from a Hallway 0.3.0 daemon with a throwaway data home and staged
+ * The captures in src/assets/shots/ were taken from a Hallway daemon (0.14.0 plus the icon cards, D79; bookmarks.png from 0.3.0) with a throwaway data home and staged
  * demo data: made-up apps served by `python3 -m http.server`, `example.com` bookmarks and a seeded uptime history
- * (the Lost at last reboot capture comes from a simulated reboot). The tag says so.
+ * (the Lost at last reboot capture comes from a staged reboot). The tag says so.
  */
 import { Image } from 'astro:assets';
 import dashboard from '../../assets/shots/dashboard.png';
 import observed from '../../assets/shots/observed.png';
-import doors from '../../assets/shots/doors.png';
+import cards from '../../assets/shots/cards.png';
 import bookmarks from '../../assets/shots/bookmarks.png';
 import lost from '../../assets/shots/lost-at-last-reboot.png';
 import drawer from '../../assets/shots/drawer-90-days.png';
 
-const SHOTS = { dashboard, observed, doors, bookmarks, lost, drawer };
+const SHOTS = { dashboard, observed, cards, bookmarks, lost, drawer };
 type ShotName = keyof typeof SHOTS;
 
 interface Props {

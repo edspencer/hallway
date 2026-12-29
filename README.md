@@ -18,15 +18,15 @@ Hallway gives them all a front door:
 - **Survives reboots** — the things you want kept alive run as native OS services (launchd on macOS, systemd on
   Linux, a per-user scheduled task on Windows), and after a restart Hallway lists what was running before and didn't come back, with one click to start
   each again.
-- **A glance at each app** — favicons by default; opt in to screenshots on the doors (`hallway thumbs enable`), or
-  draw every door as a generated card.
+- **A glance at each app** — favicons by default; opt in to screenshots (`hallway thumbs enable`), or draw every app as a
+  generated card.
 - **Your jumping-off page** — groups of bookmarks to the remote things you can never remember the URL of.
 - **Agent-friendly** — plain YAML files an agent can edit with the UI updating live, an agent guide and `/llms.txt`,
   and one command (`hallway run`) for an agent to start a server that won't become an orphan. An MCP server
   (`/mcp`, or `hallway mcp` on stdio) offers the same operations as typed tools, and an optional Claude Code hook
   (`hallway hook check-command`) stops agents starting dev servers directly.
 
-![The Hallway dashboard: five apps as doors (healthy, down and stopped), two servers it found running, and two groups of bookmarks](https://raw.githubusercontent.com/edspencer/hallway/main/docs/media/dashboard.png)
+![The Hallway dashboard: five apps as cards with their icons (healthy, down and stopped), two servers it found running, and two groups of bookmarks](https://raw.githubusercontent.com/edspencer/hallway/main/docs/media/dashboard.png)
 
 <sub>Demo data on a throwaway data home: made-up apps, `example.com` bookmarks.</sub>
 
@@ -54,7 +54,7 @@ running the old version (and says so); `hallway doctor` flags one that is.
 Local domains (`https://hallway.localhost`, `https://<app>.localhost`) are off until you run `hallway setup`; the
 startup banner, the dashboard's **Local domains** panel and `hallway doctor` all say so, and how.
 
-Hallway now lists every web server it finds listening on this machine. **Claim** one to give it a door (that writes
+Hallway now lists every web server it finds listening on this machine. **Claim** one to give it a card (that writes
 `~/.hallway/apps/<slug>.yaml`), or declare one yourself:
 
 ```sh

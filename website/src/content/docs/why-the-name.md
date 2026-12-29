@@ -43,9 +43,9 @@ rather than the disease. The default port followed: **4255** spells HALL on a ph
 
 ## The hallway
 
-The design follows the name. The dashboard is a calm, well-kept hallway at night, lit by warm lamps. Each app is a
-**door**, and its port is the **door number** on a brass plate. A door's state shows the app's health: **ajar**, with
-a sliver of light, means healthy; **closed** means stopped on purpose; **dark, or boarded up**, means down.
+The design follows the name. The dashboard is a calm, well-kept hallway at night, lit by warm lamps. Behind each
+**door** is an app, and its port is the **door number**. On the dashboard you see what is behind the door: the app's
+own icon, **lit** by its own colour while it runs, **dimmed** when it is stopped on purpose or down.
 Servers the scanner found but nobody has named are **noises behind doors you didn't know were there**. Bookmarks to
 remote places hang on a **key hook by the front door**. And after a reboot, the doors that closed while you were away
 are listed, each with a way to open it again.
@@ -64,7 +64,7 @@ through the bookmarks by the front door.
 **The corridor of doors in _Dark Matter_.** In the Apple TV+ series (2024), a box opens onto an endless corridor of
 identical doors, each leading to a different version of the world, and the whole difficulty is that they all look
 the same. That is a warning as much as an image: Hallway's doors must be *distinguishable* at a glance, each with its
-own paint, number, name and `repo @ branch`, never a grid of identical rectangles.
+own icon, number, name and `repo @ branch`, never a grid of identical rectangles.
 
 **The Wood between the Worlds.** In C. S. Lewis's _The Magician's Nephew_, the prequel to the other Narnia books, two
 children find a drowsy, quiet wood full of identical pools. Each pool leads to a different world, and the
